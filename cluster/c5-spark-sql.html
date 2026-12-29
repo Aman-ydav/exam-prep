@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5. Spark SQL - Exam Prep</title>
+<script>(function(){try{var t=localStorage.getItem("ep:theme");if(t!=="dark"&&t!=="light")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="cluster">
+<div class="top"><div class="in"><a class="brand" href="../index.html">📘 Exam Prep</a><a class="nav " href="../index.html">Home</a><a class="nav " href="../plan.html">Exam plan</a><a class="nav " href="../mongodb/m1-basics.html">MongoDB</a><a class="nav " href="../django/d1-setup.html">Django</a><a class="nav on" href="../cluster/c1-spark-basics.html">Cluster Computing</a><button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">🌙 Dark</button></div><div class="progress-top"></div></div>
+<div class="wrap"><aside class="side"><h4>On this page</h4><div class="toc"></div><div class="lessons"><h4>Cluster Computing lessons</h4><a class="" href="../cluster/c1-spark-basics.html">🧭 1. Introduction to Spark</a><a class="" href="../cluster/c2-scala.html">🧪 2. Scala programming</a><a class="" href="../cluster/c3-rdd.html">📚 3. RDDs</a><a class="" href="../cluster/c4-graphx.html">🕸️ 4. GraphX</a><a class="cur" href="../cluster/c5-spark-sql.html">🗃️ 5. Spark SQL</a><a class="" href="../cluster/c6-kafka-streaming.html">🌊 6. Kafka and Spark Streaming</a><a class="" href="../cluster/c7-spark-ml.html">🤖 7. Machine learning (PySpark)</a><a class="" href="../cluster/c8-exam-solutions.html">🎯 8. Practice questions, solved</a><a class="" href="../cluster/c9-viva.html">🗣️ 9. Viva questions</a></div></aside><main><div class="hero reveal"><span class="tag">Cluster Computing · Lesson 5</span><h1>Spark SQL - tables and queries on big data</h1><p class="lead">Spark SQL lets you use <b>SQL</b> (the language of tables) on data spread over a whole cluster. A <b>DataFrame</b> is a big table with named columns. The programs here ran in a real Spark.</p></div><section class="block reveal"><h2 id="why">🗃️ Why Spark SQL? Features</h2><div class="grid"><div class="card"><div class="em">🗣️</div><h3>Use SQL or code</h3><p>Write <code>SELECT ...</code> or call methods like <code>.groupBy()</code> - both do the same thing.</p></div><div class="card"><div class="em">📋</div><h3>Named columns</h3><p>A DataFrame knows its <b>schema</b> (column names and types), so mistakes are caught early.</p></div><div class="card"><div class="em">🚀</div><h3>Faster than RDDs</h3><p>Because it knows the structure, Spark's <b>optimizer (Catalyst)</b> can plan the cheapest way to run the query.</p></div><div class="card"><div class="em">📂</div><h3>Many formats</h3><p>CSV, JSON, Parquet, databases (JDBC), Hive tables.</p></div><div class="card"><div class="em">🔗</div><h3>Joins everywhere</h3><p>Join big tables across the cluster in one line.</p></div></div><table class="t"><tr><th></th><th>RDD</th><th>DataFrame</th></tr><tr><td>Looks like</td><td>a collection of objects</td><td>a <b>table</b> with columns</td></tr><tr><td>Schema (column names)</td><td>no</td><td><b>yes</b></td></tr><tr><td>Optimised by Spark?</td><td>no - runs exactly what you wrote</td><td><b>yes</b> - Catalyst optimizer</td></tr><tr><td>Best for</td><td>unstructured data, full control</td><td>structured / table data</td></tr></table><div class="callout paper"><div class="ic">📝</div><div><b class="t">Viva line</b><p><i>'A DataFrame is a distributed table with a schema. Spark SQL can optimise it, so it is generally preferred over RDDs for structured data.'</i></p></div></div></section><section class="block reveal"><h2 id="convert">🔄 Making DataFrames (and converting an RDD)</h2><pre class="code" data-lang="scala">import spark.implicits._                          // needed for toDF (already done in spark-shell)
+
+// 1. read a file
+val employees = spark.read.option(&quot;header&quot;, &quot;true&quot;).option(&quot;inferSchema&quot;, &quot;true&quot;).csv(&quot;data/employees.csv&quot;)
+
+// 2. RDD -&gt; DataFrame   (the exam question!)
+val rdd = sc.parallelize(Seq((1, &quot;Asha&quot;, 60000), (2, &quot;Bilal&quot;, 80000)))
+val df = rdd.toDF(&quot;id&quot;, &quot;name&quot;, &quot;salary&quot;)          // give the column names
+
+// 3. from a case class (the names come from the class)
+case class Emp(id: Int, name: String, salary: Int)
+val df2 = rdd.map(t =&gt; Emp(t._1, t._2, t._3)).toDF()
+
+// 4. with an explicit schema
+// spark.createDataFrame(rowRDD, schema)</pre><table class="t"><tr><th>Method</th><th>Use when</th></tr><tr><td><code>toDF("a","b")</code></td><td>you have an RDD of tuples (quickest)</td></tr><tr><td>case class + <code>toDF()</code></td><td>you want the column names and types from a class</td></tr><tr><td><code>createDataFrame(rdd, schema)</code></td><td>you want full control of the schema</td></tr><tr><td><code>spark.read.csv/json/parquet</code></td><td>the data is in a file</td></tr></table></section><section class="block reveal"><h2 id="concepts">🧠 Concepts: session, view, query</h2><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">🚪</span><b>SparkSession</b><span class="hid"><code>spark</code> - your door to Spark SQL (ready in the shell).</span></div><div class="st-node" data-hl=""><span class="em">📋</span><b>DataFrame</b><span class="hid">A table of data. <code>df.show()</code> prints it, <code>df.printSchema()</code> shows column types.</span></div><div class="st-node" data-hl=""><span class="em">🏷️</span><b>Temp view</b><span class="hid"><code>df.createOrReplaceTempView("employees")</code> gives the DataFrame a <b>table name</b> so SQL can use it. It is just a name - <b>no data is copied</b> - and it lives only until the session ends.</span></div><div class="st-node" data-hl=""><span class="em">❓</span><b>spark.sql(...)</b><span class="hid">Run SQL text on the view. The answer is <b>another DataFrame</b>.</span></div><div class="st-node" data-hl=""><span class="em">📺</span><b>.show()</b><span class="hid">An action: the query really runs now and prints the rows.</span></div></div></div><div class="callout simple"><div class="ic">💡</div><div><b class="t">What happens when we run SQL on a temporary view?</b><p>Spark <b>parses</b> the SQL, replaces the view name with the DataFrame's plan, <b>optimises</b> it and runs it on the cluster. The view itself stores nothing and disappears when the session ends.</p></div></div></section><section class="block reveal"><h2 id="sql">📝 SQL pieces: joins, groupBy, orderBy, aggregates, wildcards</h2><table class="t"><tr><th>Idea</th><th>SQL</th><th>DataFrame way</th></tr><tr><td>Pick columns</td><td><code>SELECT name, salary</code></td><td><code>df.select("name", "salary")</code></td></tr><tr><td>Filter rows</td><td><code>WHERE salary &gt; 60000</code></td><td><code>df.filter($"salary" &gt; 60000)</code></td></tr><tr><td>Group + average</td><td><code>GROUP BY department</code> + <code>AVG(salary)</code></td><td><code>df.groupBy("department").avg("salary")</code></td></tr><tr><td>Sort</td><td><code>ORDER BY avg_salary DESC</code></td><td><code>.orderBy(desc("avg_salary"))</code></td></tr><tr><td>Join (inner)</td><td><code>FROM a JOIN b ON a.department = b.department</code></td><td><code>a.join(b, "department")</code></td></tr><tr><td>Wildcard text match</td><td><code>WHERE name LIKE 'A%'</code></td><td><code>df.filter($"name".like("A%"))</code></td></tr></table><table class="t"><tr><th>Aggregate</th><th>Meaning</th></tr><tr><td><code>COUNT(*)</code></td><td>how many rows</td></tr><tr><td><code>SUM(col)</code></td><td>total</td></tr><tr><td><code>AVG(col)</code></td><td>average</td></tr><tr><td><code>MIN(col)</code> / <code>MAX(col)</code></td><td>smallest / biggest</td></tr></table><table class="t"><tr><th>Wildcard</th><th>Matches</th></tr><tr><td><code>%</code></td><td>any number of characters (including none): <code>'A%'</code> = starts with A, <code>'%a'</code> = ends with a</td></tr><tr><td><code>_</code></td><td>exactly one character: <code>'_ob'</code> = Rob, Bob</td></tr></table><div class="callout simple"><div class="ic">💡</div><div><b class="t">Join types</b><p><b>INNER</b> = only rows that match in both tables. <b>LEFT</b> = all rows of the left table, with blanks where no match. <b>RIGHT</b> / <b>FULL</b> work the same idea.</p></div></div></section><section class="block reveal"><h2 id="data">📊 The data we use</h2><table class="t"><tr><th>id</th><th>name</th><th>department</th><th>salary</th></tr><tr><td>1</td><td>Asha</td><td>IT</td><td>60000</td></tr><tr><td>2</td><td>Bilal</td><td>IT</td><td>80000</td></tr><tr><td>3</td><td>Charu</td><td>HR</td><td>45000</td></tr><tr><td>4</td><td>Deepak</td><td>HR</td><td>55000</td></tr><tr><td>5</td><td>Esha</td><td>Sales</td><td>50000</td></tr><tr><td>6</td><td>Farhan</td><td>Sales</td><td>70000</td></tr><tr><td>7</td><td>Geeta</td><td>IT</td><td>70000</td></tr></table><p>and a second table <code>departments(department, location)</code>: IT→Bengaluru, HR→Delhi, Sales→Mumbai.</p></section><section class="block reveal"><h2 id="scala">💻 Spark SQL in Scala (run in spark-shell)</h2><pre class="code" data-lang="scala" data-label="sparksql.scala">// Spark SQL in Scala. Run inside spark-shell (spark, the SparkSession, is already created).
+import spark.implicits._
+
+val employees = spark.read.option(&quot;header&quot;, &quot;true&quot;).option(&quot;inferSchema&quot;, &quot;true&quot;).csv(&quot;data/employees.csv&quot;)
+val departments = spark.read.option(&quot;header&quot;, &quot;true&quot;).csv(&quot;data/departments.csv&quot;)
+employees.createOrReplaceTempView(&quot;employees&quot;)
+departments.createOrReplaceTempView(&quot;departments&quot;)
+
+println(&quot;--- schema + data ---&quot;)
+employees.printSchema()
+employees.show()
+
+println(&quot;--- department-wise average salary ---&quot;)
+spark.sql(&quot;SELECT department, AVG(salary) AS avg_salary FROM employees GROUP BY department ORDER BY avg_salary DESC&quot;).show()
+
+println(&quot;--- INNER JOIN of two DataFrames ---&quot;)
+employees.join(departments, &quot;department&quot;).select(&quot;name&quot;, &quot;department&quot;, &quot;location&quot;).orderBy(&quot;name&quot;).show()
+
+println(&quot;--- groupBy / orderBy / aggregate functions (DataFrame way) ---&quot;)
+import org.apache.spark.sql.functions._
+employees.groupBy(&quot;department&quot;).agg(count(&quot;*&quot;).as(&quot;people&quot;), max(&quot;salary&quot;).as(&quot;top_salary&quot;), sum(&quot;salary&quot;).as(&quot;total&quot;)).orderBy(&quot;department&quot;).show()
+
+println(&quot;--- SQL wildcard: names that start with A or end with a ---&quot;)
+spark.sql(&quot;SELECT name FROM employees WHERE name LIKE &#x27;A%&#x27; OR name LIKE &#x27;%a&#x27; ORDER BY name&quot;).show()
+
+println(&quot;--- RDD -&gt; DataFrame ---&quot;)
+val rdd = sc.parallelize(Seq((1, &quot;Asha&quot;, 60000), (2, &quot;Bilal&quot;, 80000)))
+rdd.toDF(&quot;id&quot;, &quot;name&quot;, &quot;salary&quot;).show()</pre><div class="out">--- schema + data ---
+root
+ |-- id: integer (nullable = true)
+ |-- name: string (nullable = true)
+ |-- department: string (nullable = true)
+ |-- salary: integer (nullable = true)
++---+------+----------+------+
+| id|  name|department|salary|
++---+------+----------+------+
+|  1|  Asha|        IT| 60000|
+|  2| Bilal|        IT| 80000|
+|  3| Charu|        HR| 45000|
+|  4|Deepak|        HR| 55000|
+|  5|  Esha|     Sales| 50000|
+|  6|Farhan|     Sales| 70000|
+|  7| Geeta|        IT| 70000|
++---+------+----------+------+
+--- department-wise average salary ---
++----------+----------+
+|department|avg_salary|
++----------+----------+
+|        IT|   70000.0|
+|     Sales|   60000.0|
+|        HR|   50000.0|
++----------+----------+
+--- INNER JOIN of two DataFrames ---
++------+----------+---------+
+|  name|department| location|
++------+----------+---------+
+|  Asha|        IT|Bengaluru|
+| Bilal|        IT|Bengaluru|
+| Charu|        HR|    Delhi|
+|Deepak|        HR|    Delhi|
+|  Esha|     Sales|   Mumbai|
+|Farhan|     Sales|   Mumbai|
+| Geeta|        IT|Bengaluru|
++------+----------+---------+
+--- groupBy / orderBy / aggregate functions (DataFrame way) ---
++----------+------+----------+------+
+|department|people|top_salary| total|
++----------+------+----------+------+
+|        HR|     2|     55000|100000|
+|        IT|     3|     80000|210000|
+|     Sales|     2|     70000|120000|
++----------+------+----------+------+
+--- SQL wildcard: names that start with A or end with a ---
++-----+
+| name|
++-----+
+| Asha|
+| Esha|
+|Geeta|
++-----+
+--- RDD -&gt; DataFrame ---
++---+-----+------+
+| id| name|salary|
++---+-----+------+
+|  1| Asha| 60000|
+|  2|Bilal| 80000|
++---+-----+------+</div><div class="callout paper"><div class="ic">📝</div><div><b class="t">The two exam favourites</b><p><b>Department-wise average salary:</b> <code>SELECT department, AVG(salary) FROM employees GROUP BY department</code>. <b>INNER JOIN:</b> <code>employees.join(departments, "department")</code>. Learn these two by heart.</p></div></div></section><section class="block reveal"><h2 id="py">🐍 The same in PySpark</h2><pre class="code" data-lang="python" data-label="sql_demo.py"># Spark SQL in PySpark: department-wise average salary, join, groupBy, orderBy, wildcard
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+
+spark = SparkSession.builder.appName(&quot;sql_demo&quot;).master(&quot;local[*]&quot;).getOrCreate()
+spark.sparkContext.setLogLevel(&quot;ERROR&quot;)
+
+employees = spark.read.csv(&quot;data/employees.csv&quot;, header=True, inferSchema=True)
+departments = spark.read.csv(&quot;data/departments.csv&quot;, header=True)
+employees.createOrReplaceTempView(&quot;employees&quot;)
+
+spark.sql(&quot;SELECT department, AVG(salary) AS avg_salary FROM employees GROUP BY department ORDER BY avg_salary DESC&quot;).show()
+employees.join(departments, &quot;department&quot;).select(&quot;name&quot;, &quot;department&quot;, &quot;location&quot;).orderBy(&quot;name&quot;).show()
+employees.groupBy(&quot;department&quot;).agg(F.count(&quot;*&quot;).alias(&quot;people&quot;), F.max(&quot;salary&quot;).alias(&quot;top_salary&quot;)).orderBy(&quot;department&quot;).show()
+spark.sql(&quot;SELECT name FROM employees WHERE name LIKE &#x27;A%&#x27; OR name LIKE &#x27;%a&#x27; ORDER BY name&quot;).show()
+
+rdd = spark.sparkContext.parallelize([(1, &quot;Asha&quot;, 60000), (2, &quot;Bilal&quot;, 80000)])
+rdd.toDF([&quot;id&quot;, &quot;name&quot;, &quot;salary&quot;]).show()               # RDD -&gt; DataFrame
+spark.stop()</pre><div class="out">+----------+----------+
+|department|avg_salary|
++----------+----------+
+|        IT|   70000.0|
+|     Sales|   60000.0|
+|        HR|   50000.0|
++----------+----------+
++------+----------+---------+
+|  name|department| location|
++------+----------+---------+
+|  Asha|        IT|Bengaluru|
+| Bilal|        IT|Bengaluru|
+| Charu|        HR|    Delhi|
+|Deepak|        HR|    Delhi|
+|  Esha|     Sales|   Mumbai|
+|Farhan|     Sales|   Mumbai|
+| Geeta|        IT|Bengaluru|
++------+----------+---------+
++----------+------+----------+
+|department|people|top_salary|
++----------+------+----------+
+|        HR|     2|     55000|
+|        IT|     3|     80000|
+|     Sales|     2|     70000|
++----------+------+----------+
++-----+
+| name|
++-----+
+| Asha|
+| Esha|
+|Geeta|
++-----+
++---+-----+------+
+| id| name|salary|
++---+-----+------+
+|  1| Asha| 60000|
+|  2|Bilal| 80000|
++---+-----+------+</div><div class="quiz" data-answer="1"><div class="q">🧠 Quick check: Which line turns an RDD of tuples into a DataFrame with column names?</div><label><input type="radio" name="q210097" value="0"> rdd.collect()</label><label><input type="radio" name="q210097" value="1"> rdd.toDF("id", "name", "salary")</label><label><input type="radio" name="q210097" value="2"> rdd.cache()</label><div class="why"><b>Answer:</b> <code>toDF</code> with the column names (after <code>import spark.implicits._</code> in Scala).</div></div></section><section class="block reveal"><label class="check"><input type="checkbox" data-ck="done:c5-spark-sql"><span><b>I finished this lesson</b> (your tick is saved in this browser and shows on the home page)</span></label></section><div class="pager"><a href="../cluster/c4-graphx.html"><small>← Previous</small>4. GraphX</a><a class="nx" href="../cluster/c6-kafka-streaming.html"><small>Next →</small>6. Kafka and Spark Streaming</a></div></main></div>
+<footer>Made for your practical exam + viva. Everything runs offline - no internet needed. Code on these pages was run and tested.</footer>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body></html>

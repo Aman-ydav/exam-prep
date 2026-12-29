@@ -1,0 +1,4 @@
+spark is fast
+spark runs on a cluster
+scala is used with spark
+hadoop is old but spark is fast

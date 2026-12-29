@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4. GraphX - Exam Prep</title>
+<script>(function(){try{var t=localStorage.getItem("ep:theme");if(t!=="dark"&&t!=="light")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="cluster">
+<div class="top"><div class="in"><a class="brand" href="../index.html">📘 Exam Prep</a><a class="nav " href="../index.html">Home</a><a class="nav " href="../plan.html">Exam plan</a><a class="nav " href="../mongodb/m1-basics.html">MongoDB</a><a class="nav " href="../django/d1-setup.html">Django</a><a class="nav on" href="../cluster/c1-spark-basics.html">Cluster Computing</a><button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">🌙 Dark</button></div><div class="progress-top"></div></div>
+<div class="wrap"><aside class="side"><h4>On this page</h4><div class="toc"></div><div class="lessons"><h4>Cluster Computing lessons</h4><a class="" href="../cluster/c1-spark-basics.html">🧭 1. Introduction to Spark</a><a class="" href="../cluster/c2-scala.html">🧪 2. Scala programming</a><a class="" href="../cluster/c3-rdd.html">📚 3. RDDs</a><a class="cur" href="../cluster/c4-graphx.html">🕸️ 4. GraphX</a><a class="" href="../cluster/c5-spark-sql.html">🗃️ 5. Spark SQL</a><a class="" href="../cluster/c6-kafka-streaming.html">🌊 6. Kafka and Spark Streaming</a><a class="" href="../cluster/c7-spark-ml.html">🤖 7. Machine learning (PySpark)</a><a class="" href="../cluster/c8-exam-solutions.html">🎯 8. Practice questions, solved</a><a class="" href="../cluster/c9-viva.html">🗣️ 9. Viva questions</a></div></aside><main><div class="hero reveal"><span class="tag">Cluster Computing · Lesson 4</span><h1>GraphX - graphs on Spark</h1><p class="lead">A <b>graph</b> is dots joined by lines: people and friendships, cities and roads, web pages and links. GraphX lets Spark work on graphs that are too big for one computer.</p></div><section class="block reveal"><h2 id="what">🕸️ Graph words</h2><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">⚫</span><b>Vertex</b><span class="hid">A dot - a person, a city, a page. Every vertex has a <b>number id</b> (a <code>Long</code>, e.g. <code>1L</code>) and a <b>property</b> (e.g. the name).</span></div><div class="st-node" data-hl=""><span class="em">➖</span><b>Edge</b><span class="hid">A line from one vertex to another, with a property such as 'follows' or '1400 km'. <code>Edge(1L, 2L, 1400)</code> = from vertex 1 to vertex 2.</span></div><div class="st-node" data-hl=""><span class="em">🏷️</span><b>Property graph</b><span class="hid">A graph where vertices and edges <b>carry data</b>. This is what GraphX uses. Edges have a <b>direction</b> (source → destination).</span></div><div class="st-node" data-hl=""><span class="em">🔺</span><b>Triplet</b><span class="hid">One edge together with <b>both its end vertices</b>: <i>Alice —knows→ Bob</i>. Great for printing relationships.</span></div><div class="st-node" data-hl=""><span class="em">🧮</span><b>Degree</b><span class="hid">How many edges touch a vertex. <b>In-degree</b> = arrows coming in, <b>out-degree</b> = arrows going out, <b>degree</b> = both.</span></div></div></div><pre class="code" data-lang="scala">import org.apache.spark.graphx._
+
+val vertices = sc.parallelize(Seq((1L, &quot;Delhi&quot;), (2L, &quot;Mumbai&quot;), (3L, &quot;Pune&quot;)))    // (id, property)
+val edges    = sc.parallelize(Seq(Edge(1L, 2L, 1400), Edge(2L, 3L, 150)))          // Edge(from, to, property)
+val graph    = Graph(vertices, edges, &quot;Unknown&quot;)      // &quot;Unknown&quot; = default property for a missing vertex</pre><div class="callout simple"><div class="ic">💡</div><div><b class="t">Remember the three ingredients</b><p><b>vertices RDD</b> + <b>edges RDD</b> + <b>a default value</b> → <code>Graph(...)</code>. Always <code>import org.apache.spark.graphx._</code> first.</p></div></div></section><section class="block reveal"><h2 id="ops">🧰 GraphX features and operations</h2><table class="t"><tr><th>You write</th><th>You get</th></tr><tr><td><code>graph.vertices</code> / <code>graph.edges</code></td><td>the vertices / edges as RDDs</td></tr><tr><td><code>graph.numVertices</code> / <code>graph.numEdges</code></td><td>counts</td></tr><tr><td><code>graph.triplets</code></td><td>edge + both end vertices</td></tr><tr><td><code>graph.inDegrees</code> / <code>outDegrees</code> / <code>degrees</code></td><td>(vertexId, count) pairs</td></tr><tr><td><code>graph.edges.filter(e => e.attr > 1000)</code></td><td>only the edges whose property fits</td></tr><tr><td><code>graph.mapVertices</code> / <code>mapEdges</code></td><td>change the properties</td></tr><tr><td><code>graph.subgraph(vpred = ...)</code></td><td>keep only some vertices/edges</td></tr><tr><td><code>graph.pageRank(0.0001)</code></td><td>importance score of every vertex</td></tr><tr><td><code>graph.connectedComponents()</code></td><td>which vertices are joined together</td></tr></table><div class="callout simple"><div class="ic">💡</div><div><b class="t">Why graphs on Spark?</b><p>Social networks, road maps and recommendation systems have <b>billions</b> of links. GraphX spreads the vertices and edges over the cluster and ships ready-made algorithms like PageRank.</p></div></div></section><section class="block reveal"><h2 id="programs">💻 Programs (run for real in spark-shell)</h2><pre class="code" data-lang="scala" data-label="graphx.scala">// GraphX programs. Run inside spark-shell.
+import org.apache.spark.graphx._
+
+// ---- 1. Cities and distances: show only edges longer than 1000 km ----
+val cities = sc.parallelize(Seq((1L, &quot;Delhi&quot;), (2L, &quot;Mumbai&quot;), (3L, &quot;Pune&quot;)))
+val roads = sc.parallelize(Seq(Edge(1L, 2L, 1400), Edge(2L, 3L, 150), Edge(3L, 1L, 1450)))
+val g1 = Graph(cities, roads, &quot;Unknown&quot;)
+println(&quot;1. Long roads:&quot;); g1.edges.filter(e =&gt; e.attr &gt; 1000).collect().foreach(println)
+
+// ---- 2. Alice -&gt; Bob -&gt; Charlie, and print the triplets ----
+val people = sc.parallelize(Seq((1L, &quot;Alice&quot;), (2L, &quot;Bob&quot;), (3L, &quot;Charlie&quot;)))
+val links = sc.parallelize(Seq(Edge(1L, 2L, &quot;knows&quot;), Edge(2L, 3L, &quot;likes&quot;)))
+val g2 = Graph(people, links, &quot;Unknown&quot;)
+println(&quot;2. Triplets:&quot;)
+g2.triplets.collect().foreach(t =&gt; println(t.srcAttr + &quot; &quot; + t.attr + &quot; &quot; + t.dstAttr))
+
+// ---- 3. The A-B-C-D graph with degrees ----
+val v = sc.parallelize(Seq((1L, &quot;A&quot;), (2L, &quot;B&quot;), (3L, &quot;C&quot;), (4L, &quot;D&quot;)))
+val e = sc.parallelize(Seq(Edge(1L, 2L, 100), Edge(1L, 3L, 200), Edge(2L, 3L, 300), Edge(3L, 4L, 400), Edge(4L, 1L, 500)))
+val graph = Graph(v, e, &quot;Unknown&quot;)
+println(&quot;3a vertices: &quot; + graph.vertices.collect().sortBy(_._1).mkString(&quot;, &quot;))
+println(&quot;3b edges: &quot; + graph.edges.collect().mkString(&quot;, &quot;))
+println(&quot;3c numVertices = &quot; + graph.numVertices + &quot;, numEdges = &quot; + graph.numEdges)
+println(&quot;3d inDegrees: &quot; + graph.inDegrees.collect().sortBy(_._1).mkString(&quot;, &quot;))
+println(&quot;3e outDegrees: &quot; + graph.outDegrees.collect().sortBy(_._1).mkString(&quot;, &quot;))
+println(&quot;3f degrees: &quot; + graph.degrees.collect().sortBy(_._1).mkString(&quot;, &quot;))
+println(&quot;3g weight &gt; 250: &quot; + graph.edges.filter(x =&gt; x.attr &gt; 250).collect().mkString(&quot;, &quot;))
+
+// ---- 4. Most connected vertex in a small social network ----
+val users = sc.parallelize(Seq((1L, &quot;Asha&quot;), (2L, &quot;Bilal&quot;), (3L, &quot;Charu&quot;), (4L, &quot;Deepak&quot;), (5L, &quot;Esha&quot;)))
+val follows = sc.parallelize(Seq(Edge(1L, 2L, &quot;follows&quot;), Edge(3L, 2L, &quot;follows&quot;), Edge(4L, 2L, &quot;follows&quot;), Edge(2L, 5L, &quot;follows&quot;), Edge(1L, 3L, &quot;follows&quot;)))
+val social = Graph(users, follows, &quot;Unknown&quot;)
+val top = social.degrees.reduce((a, b) =&gt; if (a._2 &gt; b._2) a else b)       // (vertexId, number of connections)
+val topName = social.vertices.filter(x =&gt; x._1 == top._1).first()._2
+println(&quot;4. Most connected: &quot; + topName + &quot; with &quot; + top._2 + &quot; connections&quot;)</pre><div class="out">1. Long roads:
+Edge(1,2,1400)
+Edge(3,1,1450)
+2. Triplets:
+Alice knows Bob
+Bob likes Charlie
+3a vertices: (1,A), (2,B), (3,C), (4,D)
+3b edges: Edge(1,2,100), Edge(1,3,200), Edge(2,3,300), Edge(3,4,400), Edge(4,1,500)
+3c numVertices = 4, numEdges = 5
+3d inDegrees: (1,1), (2,1), (3,2), (4,1)
+3e outDegrees: (1,2), (2,1), (3,1), (4,1)
+3f degrees: (1,3), (2,2), (3,3), (4,2)
+3g weight &gt; 250: Edge(2,3,300), Edge(3,4,400), Edge(4,1,500)
+4. Most connected: Bilal with 4 connections</div><div class="callout paper"><div class="ic">📝</div><div><b class="t">Most connected vertex - how it works</b><p><code>degrees</code> gives <code>(id, connections)</code> for each vertex. <code>reduce((a, b) => if (a._2 > b._2) a else b)</code> keeps the pair with the <b>bigger count</b>. Then look up the name by id.</p></div></div><h3>Built-in algorithms</h3><pre class="code" data-lang="scala" data-label="graphx_algorithms.scala">// Built-in GraphX algorithms. Run inside spark-shell.
+import org.apache.spark.graphx._
+
+val users = sc.parallelize(Seq((1L, &quot;Asha&quot;), (2L, &quot;Bilal&quot;), (3L, &quot;Charu&quot;), (4L, &quot;Deepak&quot;), (5L, &quot;Esha&quot;), (6L, &quot;Farhan&quot;)))
+val follows = sc.parallelize(Seq(Edge(1L, 2L, 1), Edge(3L, 2L, 1), Edge(4L, 2L, 1), Edge(2L, 5L, 1), Edge(1L, 3L, 1)))   // Farhan (6) follows nobody
+val graph = Graph(users, follows, &quot;Unknown&quot;)
+
+// PageRank: who is the most important? (people followed by many get a high score)
+val ranks = graph.pageRank(0.0001).vertices.join(users).map { case (id, (rank, name)) =&gt; (name, rank) }
+println(&quot;PageRank (highest first):&quot;)
+ranks.collect().sortBy(-_._2).foreach { case (name, rank) =&gt; println(f&quot;$name%-8s $rank%.3f&quot;) }
+
+// Connected components: which people are joined together?
+val comps = graph.connectedComponents().vertices.join(users).map { case (id, (comp, name)) =&gt; (comp, name) }
+println(&quot;Connected components: &quot; + comps.groupByKey().mapValues(_.toList.sorted).collect().sortBy(_._1).mkString(&quot; | &quot;))
+
+// mapVertices / subgraph
+val upper = graph.mapVertices((id, name) =&gt; name.toUpperCase)
+println(&quot;Upper-case names: &quot; + upper.vertices.collect().sortBy(_._1).map(_._2).mkString(&quot;, &quot;))
+val small = graph.subgraph(vpred = (id, name) =&gt; name != &quot;Farhan&quot;)
+println(&quot;Without Farhan -&gt; vertices = &quot; + small.numVertices + &quot;, edges = &quot; + small.numEdges)</pre><div class="out">PageRank (highest first):
+Esha     2.003
+Bilal    1.762
+Charu    0.720
+Deepak   0.505
+Farhan   0.505
+Asha     0.505
+Connected components: (1,List(Asha, Bilal, Charu, Deepak, Esha)) | (6,List(Farhan))
+Upper-case names: ASHA, BILAL, CHARU, DEEPAK, ESHA, FARHAN
+Without Farhan -&gt; vertices = 5, edges = 5</div><div class="callout simple"><div class="ic">💡</div><div><b class="t">Reading PageRank</b><p>Bilal is followed by three people, so he gets the <b>highest rank</b>. Farhan follows nobody and nobody follows him, so he has the lowest. PageRank = 'important people are those followed by many'.</p></div></div><div class="quiz" data-answer="1"><div class="q">🧠 Quick check: In <code>Edge(1L, 2L, "knows")</code> what is <code>"knows"</code>?</div><label><input type="radio" name="q722757" value="0"> the source vertex id</label><label><input type="radio" name="q722757" value="1"> the edge property (its data)</label><label><input type="radio" name="q722757" value="2"> the default vertex</label><div class="why"><b>Answer:</b> <code>Edge(source, destination, property)</code>.</div></div></section><section class="block reveal"><label class="check"><input type="checkbox" data-ck="done:c4-graphx"><span><b>I finished this lesson</b> (your tick is saved in this browser and shows on the home page)</span></label></section><div class="pager"><a href="../cluster/c3-rdd.html"><small>← Previous</small>3. RDDs</a><a class="nx" href="../cluster/c5-spark-sql.html"><small>Next →</small>5. Spark SQL</a></div></main></div>
+<footer>Made for your practical exam + viva. Everything runs offline - no internet needed. Code on these pages was run and tested.</footer>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body></html>

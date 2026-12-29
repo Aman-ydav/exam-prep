@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10. Universal Boilerplate Studio - Exam Prep</title>
+<script>(function(){try{var t=localStorage.getItem("ep:theme");if(t!=="dark"&&t!=="light")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="django">
+<div class="top"><div class="in"><a class="brand" href="../index.html">📘 Exam Prep</a><a class="nav " href="../index.html">Home</a><a class="nav " href="../plan.html">Exam plan</a><a class="nav " href="../mongodb/m1-basics.html">MongoDB</a><a class="nav on" href="../django/d1-setup.html">Django</a><a class="nav " href="../cluster/c1-spark-basics.html">Cluster Computing</a><button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">🌙 Dark</button></div><div class="progress-top"></div></div>
+<div class="wrap"><aside class="side"><h4>On this page</h4><div class="toc"></div><div class="lessons"><h4>Django lessons</h4><a class="" href="../django/d1-setup.html">🧭 1. Setup and project structure</a><a class="" href="../django/d2-views-urls.html">🛣️ 2. Views and URLs</a><a class="" href="../django/d3-templates.html">🖼️ 3. Templates, debugging, testing</a><a class="" href="../django/d4-forms.html">📝 4. Forms, GET/POST, CSRF</a><a class="" href="../django/d5-models.html">🗄️ 5. Models, migrations, ORM, admin</a><a class="" href="../django/d6-auth.html">🔐 6. Cookies, sessions, login</a><a class="" href="../django/d7-practical.html">🎯 7. Practical questions (Solved)</a><a class="" href="../django/d8-viva.html">🗣️ 8. Viva questions</a><a class="" href="../django/d9-practice-set.html">🧩 9. 10 Practice Problems (Solved)</a><a class="cur" href="../django/d10-boilerplate.html">⚡ 10. Universal Boilerplate Studio</a></div></aside><main><div class="hero reveal"><span class="tag">Django · Universal Boilerplate Studio (Lesson 10)</span><h1>One boilerplate to memorize — swap the names &amp; build ANY question</h1><p class="lead">Type the <b>exact names from your exam question</b> below (or click a preset) and watch <b>every single Django file update live</b> with <mark style='background:rgba(255,204,77,.35);color:inherit;padding:0 5px;border-radius:4px'>gold highlights</mark>. Each file explains <i>why</i> it exists and has a one-click <b>Copy</b> button.</p></div><section class="block reveal"><h2 id="studio">⚡ Live Boilerplate Generator Studio</h2><div class="bp2-studio">
+  <div class="bp2-top">
+    <h3>1. Pick a preset or type your exam question's names:</h3>
+    <div class="bp2-presets"></div>
+    <div class="bp2-inputs">
+      <div class="bp2-field"><label>Project name</label><input data-k="proj" value="campus_site"></div>
+      <div class="bp2-field"><label>App name</label><input data-k="app" value="lostfound"></div>
+      <div class="bp2-field"><label>Parent model (1-side)</label><input data-k="parent" value="FoundItem"></div>
+      <div class="bp2-field"><label>Child model (MANY-side)</label><input data-k="child" value="LostReport"></div>
+      <div class="bp2-field"><label>ForeignKey field name</label><input data-k="fk" value="found_item"></div>
+      <div class="bp2-field"><label>Parent title field</label><input data-k="title" value="item_name"></div>
+      <div class="bp2-field"><label>Child extra field</label><input data-k="extra" value="location"></div>
+      <div class="bp2-field"><label>Staff / Group name</label><input data-k="group" value="staff"></div>
+    </div>
+  </div>
+  <div class="bp2-tabs"></div>
+  <div class="bp2-panel"></div>
+</div>
+<div class="callout simple"><div class="ic">💡</div><div><b class="t">How to memorize this in 10 minutes</b><p>Notice only the <mark style="background:rgba(255,204,77,.35);color:inherit;padding:0 4px;border-radius:3px">gold highlighted words</mark> change across all 31 INT253 practice questions! Everything else — imports, <code>on_delete</code>, <code>ModelForm</code>, <code>get_object_or_404</code>, <code>POST + CSRF + redirect</code>, <code>@login_required</code>, <code>{% extends %}</code> — is <b>100% identical every single time</b>.</p></div></div></section><section class="block reveal"><h2 id="anatomy">🔍 UI explains itself — hover or click any line to see what it does</h2><div class="anat-wrap">
+  <div class="anat-grid">
+    <div class="anat-card" data-detail="<b>Model ForeignKey (on the MANY side):</b> Connects many child rows to one parent row. <code>on_delete=CASCADE</code> deletes children when parent is deleted. <code>related_name</code> lets you read backwards: <code>parent.children.all()</code>.">
+      <code>ForeignKey(Parent, on_delete=...)</code><br><span class="mini">Links 2 models</span>
+    </div>
+    <div class="anat-card" data-detail="<b>Safe URL parameter lookup:</b> If someone opens <code>/item/999/</code> (an ID that doesn't exist), Django cleanly returns a <b>404 Not Found</b> instead of crashing with a 500 error.">
+      <code>get_object_or_404(Model, pk=pk)</code><br><span class="mini">Handles missing IDs</span>
+    </div>
+    <div class="anat-card" data-detail="<b>Attach logged-in owner safely:</b> <code>save(commit=False)</code> creates the Python object without writing to the DB yet, so you can set <code>obj.user = request.user</code> before calling <code>obj.save()</code>.">
+      <code>obj = form.save(commit=False)</code><br><span class="mini">Prevents spoofing user</span>
+    </div>
+    <div class="anat-card" data-detail="<b>Ownership protection:</b> Passing <code>user=request.user</code> right inside <code>get_object_or_404()</code> guarantees User A gets a 404 if they try to edit User B's record by guessing the URL ID!">
+      <code>get_object_or_404(M, pk=pk, user=request.user)</code><br><span class="mini">Strict owner-only</span>
+    </div>
+    <div class="anat-card" data-detail="<b>Post-Redirect-Get (PRG):</b> After a valid POST saves to the database, redirecting stops browser refresh (F5) from resubmitting the form and creating duplicate rows.">
+      <code>return redirect('list_name')</code><br><span class="mini">No duplicate submits</span>
+    </div>
+    <div class="anat-card" data-detail="<b>CSRF Shield:</b> Required inside every POST <code>&lt;form&gt;</code>. Without it, Django rejects the form with <b>403 Forbidden</b> to block Cross-Site Request Forgery attacks.">
+      <code>{% csrf_token %}</code><br><span class="mini">Form security token</span>
+    </div>
+    <div class="anat-card" data-detail="<b>Protect views by login or role:</b> <code>@login_required</code> redirects guests to <code>LOGIN_URL</code>. <code>@permission_required('app.add_model', raise_exception=True)</code> returns 403 for non-staff users.">
+      <code>@login_required / @permission_required</code><br><span class="mini">Access control</span>
+    </div>
+    <div class="anat-card" data-detail="<b>Cookie vs Session:</b> <code>response.set_cookie()</code> saves small non-secret preferences in the browser. <code>request.session[...]</code> saves sensitive state (selected item, confirmation message, exam timer) on the server.">
+      <code>COOKIES vs request.session</code><br><span class="mini">Remember user state</span>
+    </div>
+  </div>
+  <div class="anat-detail"></div>
+</div></section><section class="block reveal"><h2 id="swap-guide">🧭 Fast Exam Recipe — 4 steps to never freeze on paper</h2><table class="t"><tr><th>Step</th><th>Look in the question for…</th><th>Put it into…</th></tr><tr><td><b>1</b></td><td>The two (or three) nouns — e.g. <i>RoomType</i> &amp; <i>RoomRequest</i></td><td><code>models.py</code> — put <code>ForeignKey</code> inside the MANY model + add <code>user</code> if login/ownership is asked</td></tr><tr><td><b>2</b></td><td><i>'submit / report / book / request'</i> + validation rules</td><td><code>forms.py</code> — <code>ModelForm</code> excluding <code>user</code> + one <code>clean_&lt;field&gt;()</code> check</td></tr><tr><td><b>3</b></td><td><i>'list, detail, missing ID, login, owner, group, session/cookie'</i></td><td><code>views.py</code> + <code>urls.py</code> — copy the exact 5 views from the Studio above</td></tr><tr><td><b>4</b></td><td><i>'DTL variables, loops, conditions, inheritance'</i></td><td><code>base.html</code> + <code>list.html</code> + <code>detail.html</code> + <code>form.html</code> + <code>registration/login.html</code></td></tr></table></section><section class="block reveal"><h2 id="checklist">✅ Practical Exam Preparation Checklist (saved in browser)</h2><div class="chk-wrap"><div class="chk-meter"><div class="bar"><i></i></div><b class="chk-txt">0 / 11 ready (0%)</b></div><label class="check"><input type="checkbox" data-ck="chk-1"><span>Create a Django project and app; understand <code>django-admin</code> and <code>manage.py</code> commands.</span></label><label class="check"><input type="checkbox" data-ck="chk-2"><span>Configure the database and use migrations correctly (<code>makemigrations</code> + <code>migrate</code>).</span></label><label class="check"><input type="checkbox" data-ck="chk-3"><span>Write views and URL patterns, including URL parameters (<code>&lt;int:pk&gt;</code>) and missing-record handling (<code>get_object_or_404</code>).</span></label><label class="check"><input type="checkbox" data-ck="chk-4"><span>Use DTL variables (<code>{{ }}</code>), loops (<code>{% for %}</code>), conditions (<code>{% if %}</code>), and template inheritance (<code>{% extends %}</code>).</span></label><label class="check"><input type="checkbox" data-ck="chk-5"><span>Handle GET and POST requests; include <code>{% csrf_token %}</code>, validation, and POST-redirect (PRG) handling.</span></label><label class="check"><input type="checkbox" data-ck="chk-6"><span>Define models and relationships; demonstrate Create, Read, Update, and Delete with the ORM/Shell.</span></label><label class="check"><input type="checkbox" data-ck="chk-7"><span>Register and customise models in Django Admin (<code>list_display</code>, <code>list_filter</code>, <code>search_fields</code>).</span></label><label class="check"><input type="checkbox" data-ck="chk-8"><span>Implement user creation (<code>UserCreationForm</code>), login/logout, protected views, and ownership checks.</span></label><label class="check"><input type="checkbox" data-ck="chk-9"><span>Understand basic groups and permissions (<code>@permission_required</code>, <code>Group.objects.get_or_create</code>).</span></label><label class="check"><input type="checkbox" data-ck="chk-10"><span>Demonstrate a simple cookie (<code>set_cookie</code> / <code>COOKIES.get</code>) and session (<code>request.session</code>) use case.</span></label><label class="check"><input type="checkbox" data-ck="chk-11"><span>Run the development server, read errors, debug issues, and test valid and invalid inputs.</span></label></div></section><section class="block reveal"><label class="check"><input type="checkbox" data-ck="done:d10-boilerplate"><span><b>I finished this lesson</b> (your tick is saved in this browser and shows on the home page)</span></label></section><div class="pager"><a href="../django/d9-practice-set.html"><small>← Previous</small>9. 10 Practice Problems (Solved)</a><a class="nx" href="../plan.html"><small>Done with Django?</small>Go to the exam plan →</a></div></main></div>
+<footer>Made for your practical exam + viva. Everything runs offline - no internet needed. Code on these pages was run and tested.</footer>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body></html>

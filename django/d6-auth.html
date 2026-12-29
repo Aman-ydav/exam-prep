@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6. Cookies, sessions, login - Exam Prep</title>
+<script>(function(){try{var t=localStorage.getItem("ep:theme");if(t!=="dark"&&t!=="light")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="django">
+<div class="top"><div class="in"><a class="brand" href="../index.html">📘 Exam Prep</a><a class="nav " href="../index.html">Home</a><a class="nav " href="../plan.html">Exam plan</a><a class="nav " href="../mongodb/m1-basics.html">MongoDB</a><a class="nav on" href="../django/d1-setup.html">Django</a><a class="nav " href="../cluster/c1-spark-basics.html">Cluster Computing</a><button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">🌙 Dark</button></div><div class="progress-top"></div></div>
+<div class="wrap"><aside class="side"><h4>On this page</h4><div class="toc"></div><div class="lessons"><h4>Django lessons</h4><a class="" href="../django/d1-setup.html">🧭 1. Setup and project structure</a><a class="" href="../django/d2-views-urls.html">🛣️ 2. Views and URLs</a><a class="" href="../django/d3-templates.html">🖼️ 3. Templates, debugging, testing</a><a class="" href="../django/d4-forms.html">📝 4. Forms, GET/POST, CSRF</a><a class="" href="../django/d5-models.html">🗄️ 5. Models, migrations, ORM, admin</a><a class="cur" href="../django/d6-auth.html">🔐 6. Cookies, sessions, login</a><a class="" href="../django/d7-practical.html">🎯 7. Practical questions (Solved)</a><a class="" href="../django/d8-viva.html">🗣️ 8. Viva questions</a><a class="" href="../django/d9-practice-set.html">🧩 9. 10 Practice Problems (Solved)</a><a class="" href="../django/d10-boilerplate.html">⚡ 10. Universal Boilerplate Studio</a></div></aside><main><div class="hero reveal"><span class="tag">Django · Lesson 6</span><h1>Cookies, sessions, users and login</h1><p class="lead">The web has a bad memory: every request starts fresh. <b>Cookies</b> and <b>sessions</b> give a website a memory, and <b>login</b> builds on top of them.</p></div><section class="block reveal"><h2 id="memory">🧠 Cookies vs sessions</h2><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">🧑</span><b>First visit</b><span class="hid">You open the site. The server knows nothing about you.</span></div><div class="st-node" data-hl=""><span class="em">🎟️</span><b>Server issues a ticket</b><span class="hid">Django makes a <b>session</b> (a private notebook page for you, stored on the server) and sends back a small <b>cookie</b> holding only the ticket number (<code>sessionid</code>).</span></div><div class="st-node" data-hl=""><span class="em">🍪</span><b>Browser keeps the cookie</b><span class="hid">Your browser sends that cookie with <b>every</b> later request.</span></div><div class="st-node" data-hl=""><span class="em">📒</span><b>Server finds your page</b><span class="hid">Django reads the ticket number, opens <b>your</b> notebook page and knows who you are and what you did.</span></div></div></div><table class="t"><tr><th></th><th>Cookie</th><th>Session</th></tr><tr><td>Stored where?</td><td>in the <b>browser</b></td><td>on the <b>server</b> (Django: database table <code>django_session</code>)</td></tr><tr><td>Safe for secrets?</td><td>No - the user can see/change it</td><td>Yes - the browser only has an id</td></tr><tr><td>Size</td><td>small (about 4 KB)</td><td>as big as needed</td></tr><tr><td>Use for</td><td>theme, language, small hints</td><td>login, shopping cart, visit counter</td></tr></table></section><section class="block reveal"><h2 id="code">🍪 Using them in code</h2><pre class="code" data-lang="python"># ----- SESSIONS -----
+def dashboard(request):
+    request.session[&quot;visits&quot;] = request.session.get(&quot;visits&quot;, 0) + 1   # like a dictionary
+    ...
+request.session.set_expiry(300)       # forget after 300 seconds
+request.session.flush()               # delete everything (used on logout)
+
+# ----- COOKIES -----
+def set_theme(request):
+    response = HttpResponse(&quot;Theme saved&quot;)
+    response.set_cookie(&quot;theme&quot;, &quot;dark&quot;, max_age=3600)   # send a cookie for 1 hour
+    return response
+
+def read_theme(request):
+    theme = request.COOKIES.get(&quot;theme&quot;, &quot;light&quot;)        # read the cookie (default &#x27;light&#x27;)
+    return HttpResponse(f&quot;Your theme is {theme}&quot;)</pre><div class="callout simple"><div class="ic">💡</div><div><b class="t">Already working in our project</b><p>The practice dashboard counts visits with <code>request.session['visits']</code>. Open the page twice - the number goes up. Close the browser or clear cookies, and it restarts. That is a session!</p></div></div><div class="quiz" data-answer="1"><div class="q">🧠 Quick check: Where does Django store session DATA (by default)?</div><label><input type="radio" name="q173067" value="0"> Inside the browser cookie</label><label><input type="radio" name="q173067" value="1"> In the database on the server</label><label><input type="radio" name="q173067" value="2"> In the URL</label><div class="why"><b>Answer:</b> Only the <b>session id</b> is in the cookie. The data stays on the server (table <code>django_session</code>).</div></div></section><section class="block reveal"><h2 id="users">👤 Users</h2><p>Django already has a <b>User</b> model (username, password, email, ...). Passwords are stored <b>scrambled</b> (hashed) - never as plain text.</p><pre class="code" data-lang="python">from django.contrib.auth.models import User
+
+User.objects.create_user(&quot;riya&quot;, password=&quot;pass12345&quot;)       # password is hashed automatically
+u = User.objects.get(username=&quot;riya&quot;)
+u.check_password(&quot;pass12345&quot;)        # True
+u.set_password(&quot;newpass456&quot;); u.save()
+# an admin user:   python manage.py createsuperuser</pre><div class="callout warn"><div class="ic">⚠️</div><div><b class="t">Do not do this</b><p><code>User(username='a', password='123').save()</code> stores the password as <b>plain text</b> - login will fail. Always use <code>create_user</code> or <code>set_password</code>.</p></div></div></section><section class="block reveal"><h2 id="login">🔐 Login and logout</h2><p>Easiest way: use Django's ready-made views. <b>Three small steps:</b></p><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">1️⃣</span><b>Add the built-in URLs</b><span class="hid">In project <code>urls.py</code>: <code>path('accounts/', include('django.contrib.auth.urls'))</code>. You now have <code>/accounts/login/</code> and <code>/accounts/logout/</code>.</span></div><div class="st-node" data-hl=""><span class="em">2️⃣</span><b>Write the login template</b><span class="hid">Create <code>templates/registration/login.html</code> with a POST form and <code>{% csrf_token %}</code>.</span></div><div class="st-node" data-hl=""><span class="em">3️⃣</span><b>Say where to go next</b><span class="hid">In <code>settings.py</code>: <code>LOGIN_REDIRECT_URL</code> and <code>LOGOUT_REDIRECT_URL</code>.</span></div></div></div><pre class="code" data-lang="django">{# orders/templates/registration/login.html #}
+{% extends &quot;orders/base.html&quot; %}
+{% block content %}
+&lt;h2&gt;Login&lt;/h2&gt;
+&lt;form method=&quot;post&quot;&gt;
+  {% csrf_token %}
+  {{ form.as_p }}
+  &lt;button type=&quot;submit&quot;&gt;Login&lt;/button&gt;
+&lt;/form&gt;
+{% endblock %}</pre><pre class="code" data-lang="python"># settings.py
+LOGIN_URL = &quot;login&quot;                 # where @login_required sends strangers
+LOGIN_REDIRECT_URL = &quot;dashboard&quot;    # after a successful login
+LOGOUT_REDIRECT_URL = &quot;dashboard&quot;   # after logout</pre><p>Logout must be a <b>POST</b> (a small form with a button) in modern Django:</p><pre class="code" data-lang="django">{% if user.is_authenticated %}
+  &lt;form method=&quot;post&quot; action=&quot;{% url &#x27;logout&#x27; %}&quot;&gt;
+    {% csrf_token %}&lt;button&gt;Logout ({{ user.username }})&lt;/button&gt;
+  &lt;/form&gt;
+{% else %}
+  &lt;a href=&quot;{% url &#x27;login&#x27; %}&quot;&gt;Login&lt;/a&gt;
+{% endif %}</pre><h3>Or write the login view yourself</h3><pre class="code" data-lang="python">from django.contrib.auth import authenticate, login, logout
+
+def my_login(request):
+    error = None
+    if request.method == &quot;POST&quot;:
+        user = authenticate(request, username=request.POST[&quot;username&quot;], password=request.POST[&quot;password&quot;])
+        if user is not None:          # None = wrong username or password
+            login(request, user)      # remember this user in the session
+            return redirect(&quot;dashboard&quot;)
+        error = &quot;Wrong username or password&quot;
+    return render(request, &quot;registration/login.html&quot;, {&quot;error&quot;: error})
+
+def my_logout(request):
+    logout(request)                   # forget the user
+    return redirect(&quot;login&quot;)</pre></section><section class="block reveal"><h2 id="protect">🚧 Protecting views</h2><pre class="code" data-lang="python">from django.contrib.auth.decorators import login_required, permission_required
+
+@login_required                          # strangers are sent to LOGIN_URL?next=/add/
+def add_order(request): ...
+
+@permission_required(&quot;orders.add_order&quot;, raise_exception=True)   # needs the &#x27;add order&#x27; permission
+def add_order_staff(request): ...</pre><pre class="code" data-lang="django">{% if perms.orders.add_order %}&lt;a href=&quot;{% url &#x27;add_order&#x27; %}&quot;&gt;Add order&lt;/a&gt;{% endif %}</pre><table class="t"><tr><th>Tool</th><th>Use</th></tr><tr><td><code>@login_required</code></td><td>view only for logged-in users</td></tr><tr><td><code>request.user.is_authenticated</code></td><td>check in Python</td></tr><tr><td><code>user.is_authenticated</code> (template)</td><td>show/hide parts of a page</td></tr><tr><td><code>@permission_required</code></td><td>view only for users with a permission</td></tr></table><div class="callout tip"><div class="ic">🎯</div><div><b class="t">Sign up page (bonus)</b><p><code>UserCreationForm</code> gives you a ready register form: <code>form = UserCreationForm(request.POST or None); if form.is_valid(): form.save(); return redirect('login')</code>.</p></div></div><div class="quiz" data-answer="1"><div class="q">🧠 Quick check: What does <code>@login_required</code> do for a visitor who is NOT logged in?</div><label><input type="radio" name="q331510" value="0"> Shows the page anyway</label><label><input type="radio" name="q331510" value="1"> Redirects to the login page</label><label><input type="radio" name="q331510" value="2"> Deletes the session</label><div class="why"><b>Answer:</b> They are redirected to <code>LOGIN_URL</code> with <code>?next=</code> so they come back after logging in.</div></div></section><section class="block reveal"><label class="check"><input type="checkbox" data-ck="done:d6-auth"><span><b>I finished this lesson</b> (your tick is saved in this browser and shows on the home page)</span></label></section><div class="pager"><a href="../django/d5-models.html"><small>← Previous</small>5. Models, migrations, ORM, admin</a><a class="nx" href="../django/d7-practical.html"><small>Next →</small>7. Practical questions (Solved)</a></div></main></div>
+<footer>Made for your practical exam + viva. Everything runs offline - no internet needed. Code on these pages was run and tested.</footer>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body></html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5. Models, migrations, ORM, admin - Exam Prep</title>
+<script>(function(){try{var t=localStorage.getItem("ep:theme");if(t!=="dark"&&t!=="light")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="django">
+<div class="top"><div class="in"><a class="brand" href="../index.html">📘 Exam Prep</a><a class="nav " href="../index.html">Home</a><a class="nav " href="../plan.html">Exam plan</a><a class="nav " href="../mongodb/m1-basics.html">MongoDB</a><a class="nav on" href="../django/d1-setup.html">Django</a><a class="nav " href="../cluster/c1-spark-basics.html">Cluster Computing</a><button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">🌙 Dark</button></div><div class="progress-top"></div></div>
+<div class="wrap"><aside class="side"><h4>On this page</h4><div class="toc"></div><div class="lessons"><h4>Django lessons</h4><a class="" href="../django/d1-setup.html">🧭 1. Setup and project structure</a><a class="" href="../django/d2-views-urls.html">🛣️ 2. Views and URLs</a><a class="" href="../django/d3-templates.html">🖼️ 3. Templates, debugging, testing</a><a class="" href="../django/d4-forms.html">📝 4. Forms, GET/POST, CSRF</a><a class="cur" href="../django/d5-models.html">🗄️ 5. Models, migrations, ORM, admin</a><a class="" href="../django/d6-auth.html">🔐 6. Cookies, sessions, login</a><a class="" href="../django/d7-practical.html">🎯 7. Practical questions (Solved)</a><a class="" href="../django/d8-viva.html">🗣️ 8. Viva questions</a><a class="" href="../django/d9-practice-set.html">🧩 9. 10 Practice Problems (Solved)</a><a class="" href="../django/d10-boilerplate.html">⚡ 10. Universal Boilerplate Studio</a></div></aside><main><div class="hero reveal"><span class="tag">Django · Lesson 5</span><h1>Models, migrations, ORM and admin</h1><p class="lead">A <b>model</b> describes your data. Django turns it into a database table and lets you read and change rows using plain Python - no SQL needed. That Python-to-database translator is called the <b>ORM</b>.</p></div><section class="block reveal"><h2 id="model">🥫 A model = a table</h2><p>One Python <b>class</b> = one table. One <b>attribute</b> = one column. One <b>object</b> = one row.</p><pre class="code" data-lang="python" data-label="orders/models.py">from datetime import date
+
+from django.db import models
+
+
+class Restaurant(models.Model):
+    name = models.CharField(max_length=100)
+    city = models.CharField(max_length=50)
+
+    def __str__(self):
+        return self.name
+
+
+class Customer(models.Model):
+    name = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.name
+
+
+class Order(models.Model):
+    STATUS_CHOICES = [(&quot;Delivered&quot;, &quot;Delivered&quot;), (&quot;Cancelled&quot;, &quot;Cancelled&quot;)]
+
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name=&quot;orders&quot;)
+    restaurant = models.ForeignKey(Restaurant, on_delete=models.CASCADE, related_name=&quot;orders&quot;)
+    food_item = models.CharField(max_length=100)
+    quantity = models.PositiveIntegerField(default=1)
+    amount = models.PositiveIntegerField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=&quot;Delivered&quot;)
+    order_date = models.DateField(default=date.today)
+
+    def __str__(self):
+        return f&quot;Order {self.id}: {self.customer} - {self.food_item}&quot;</pre><table class="t"><tr><th>Field</th><th>Stores</th><th>Needs</th></tr><tr><td><code>CharField</code></td><td>short text</td><td><code>max_length</code></td></tr><tr><td><code>TextField</code></td><td>long text</td><td></td></tr><tr><td><code>IntegerField</code> / <code>PositiveIntegerField</code></td><td>whole numbers (positive only)</td><td></td></tr><tr><td><code>FloatField</code> / <code>DecimalField</code></td><td>decimals (Decimal = exact, for money)</td><td>Decimal: <code>max_digits</code>, <code>decimal_places</code></td></tr><tr><td><code>BooleanField</code></td><td>True / False</td><td></td></tr><tr><td><code>DateField</code> / <code>DateTimeField</code></td><td>date / date and time</td><td><code>auto_now_add=True</code> fills it when created</td></tr><tr><td><code>EmailField</code></td><td>email (checked)</td><td></td></tr><tr><td><code>ForeignKey</code></td><td>link to another model's row</td><td><code>on_delete</code></td></tr></table><h3>Useful field options</h3><table class="t"><tr><th>Option</th><th>Meaning</th></tr><tr><td><code>default=...</code></td><td>value if none given</td></tr><tr><td><code>null=True</code></td><td>the database may store 'nothing'</td></tr><tr><td><code>blank=True</code></td><td>the form may leave it empty</td></tr><tr><td><code>unique=True</code></td><td>no duplicates</td></tr><tr><td><code>choices=[(...)]</code></td><td>only these values (drop-down)</td></tr></table><div class="callout simple"><div class="ic">💡</div><div><b class="t">Every model gets an id</b><p>Django adds <code>id</code> (the primary key, 1, 2, 3 …) automatically. <code>__str__</code> decides how an object is <b>printed</b> (in admin and the shell).</p></div></div></section><section class="block reveal"><h2 id="migrations">🚚 Migrations - how the table gets built</h2><p>Changing <code>models.py</code> does <b>not</b> change the database. Two commands do:</p><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">✍️</span><b>Edit models.py</b><span class="hid">You add a model or a field.</span></div><div class="st-node" data-hl=""><span class="em">📋</span><b>makemigrations</b><span class="hid">Django <b>writes a plan</b> - a small Python file in <code>migrations/</code> (e.g. <code>0001_initial.py</code>).</span></div><div class="st-node" data-hl=""><span class="em">🏗️</span><b>migrate</b><span class="hid">Django <b>runs the plan</b> on the database: creates or alters the tables.</span></div><div class="st-node" data-hl=""><span class="em">✅</span><b>Table exists</b><span class="hid">Now you can save and read data.</span></div></div></div><pre class="code" data-lang="bash">python manage.py makemigrations          # write the plan
+python manage.py migrate                 # build it
+python manage.py showmigrations          # see which plans are applied
+python manage.py sqlmigrate orders 0001  # peek at the SQL Django will run</pre><div class="callout bad"><div class="ic">❌</div><div><b class="t">The 2 classic mistakes</b><p><b>1.</b> Changing a model and forgetting <code>makemigrations</code> + <code>migrate</code> → error <i>no such table / no such column</i>. <b>2.</b> The app is missing from <code>INSTALLED_APPS</code> → <i>'No changes detected'</i>.</p></div></div></section><section class="block reveal"><h2 id="shell">🐚 The Django shell - insert, update, delete</h2><p><code>python manage.py shell</code> opens a Python prompt where you can use your models. Real results from our practice data are shown.</p><pre class="code" data-lang="python">from orders.models import Customer, Order, Restaurant
+
+# CREATE
+r = Restaurant.objects.create(name=&quot;Test Cafe&quot;, city=&quot;Pune&quot;)     # makes + saves one row
+# (or)  r = Restaurant(name=&quot;Test Cafe&quot;, city=&quot;Pune&quot;);  r.save()
+
+# READ
+Order.objects.count()                                  # how many rows
+Restaurant.objects.get(pk=1)                           # exactly one (error if none or many)
+Order.objects.filter(status=&quot;Cancelled&quot;)               # many (a QuerySet)
+
+# UPDATE
+r.name = &quot;Test Cafe 2&quot;
+r.save()                                               # save the change
+Order.objects.filter(pk=1).update(status=&quot;Delivered&quot;)  # change without loading
+
+# DELETE
+r.delete()</pre><div class="out">7 Test Cafe   ← created (id and printed name)
+Test Cafe 2   ← after update
+1   ← rows changed by update()
+1   ← rows deleted</div></section><section class="block reveal"><h2 id="orm">🔍 The ORM - asking questions</h2><table class="t"><tr><th>Question</th><th>ORM (Python)</th><th>Real result</th></tr><tr><td>How many orders?</td><td><code>Order.objects.count()</code></td><td>40</td></tr><tr><td>How many cancelled?</td><td><code>Order.objects.filter(status="Cancelled").count()</code></td><td>9</td></tr><tr><td>Amount at least 900</td><td><code>Order.objects.filter(amount__gte=900)</code></td><td>[(1, 'Margherita Pizza', 1400), (29, 'Paneer Tikka', 960), (35, 'Butter Chicken', 960)]</td></tr><tr><td>Food contains 'biryani'</td><td><code>filter(food_item__icontains="biryani").count()</code></td><td>8</td></tr><tr><td>Cancelled <b>or</b> amount ≥ 900</td><td><code>filter(Q(status="Cancelled") | Q(amount__gte=900)).count()</code></td><td>11</td></tr><tr><td>Delhi and amount ≥ 500 (ids)</td><td><code>filter(restaurant__city="Delhi", amount__gte=500)</code></td><td>[16, 29, 35, 38]</td></tr><tr><td>Orders in January</td><td><code>filter(order_date__range=["2026-01-01", "2026-01-31"]).count()</code></td><td>12</td></tr></table><h3>Filters (the double underscore)</h3><table class="t"><tr><th>Write</th><th>Means</th></tr><tr><td><code>amount__gt=500</code> / <code>__gte</code> / <code>__lt</code> / <code>__lte</code></td><td>greater / greater-or-equal / less / less-or-equal</td></tr><tr><td><code>food_item__icontains="bir"</code></td><td>contains the text (ignore capital letters)</td></tr><tr><td><code>city__in=["Delhi","Mumbai"]</code></td><td>is one of</td></tr><tr><td><code>order_date__year=2026</code></td><td>date part</td></tr><tr><td><code>restaurant__city="Delhi"</code></td><td><b>follow a link</b>: the order's restaurant's city</td></tr></table><h3>Sort, slice, pick fields</h3><pre class="code" data-lang="python">Order.objects.order_by(&quot;-amount&quot;)[:3]          # top 3 by amount (&quot;-&quot; = high to low)
+Order.objects.exclude(status=&quot;Cancelled&quot;)      # everything except
+Order.objects.values(&quot;food_item&quot;, &quot;amount&quot;)    # only these columns (dictionaries)
+Order.objects.first()                          # first row (or None)</pre><h3>Totals and groups</h3><pre class="code" data-lang="python">from django.db.models import Sum, Avg, Count
+
+Order.objects.aggregate(total=Sum(&quot;amount&quot;), average=Avg(&quot;amount&quot;))     # one answer for ALL rows
+(Order.objects.exclude(status=&quot;Cancelled&quot;)
+      .values(&quot;restaurant__name&quot;)                  # &#x27;group by restaurant&#x27;
+      .annotate(revenue=Sum(&quot;amount&quot;))             # add a calculated column to each group
+      .order_by(&quot;-revenue&quot;)[:3])                   # top 3</pre><div class="out">{&#x27;total&#x27;: 18460, &#x27;average&#x27;: 461.5}
+[{&#x27;restaurant__name&#x27;: &#x27;Spice Garden&#x27;, &#x27;revenue&#x27;: 3920}, {&#x27;restaurant__name&#x27;: &#x27;Biryani House&#x27;, &#x27;revenue&#x27;: 3900}, {&#x27;restaurant__name&#x27;: &#x27;Tandoori Nights&#x27;, &#x27;revenue&#x27;: 2850}]</div><div class="callout simple"><div class="ic">💡</div><div><b class="t">aggregate vs annotate</b><p><b>aggregate</b> = one number for the whole table. <b>annotate</b> = one number <b>per group/row</b>. The pair <code>.values(...).annotate(...)</code> is Django's <code>GROUP BY</code> - the same job as MongoDB's <code>$group</code>.</p></div></div><div class="quiz" data-answer="1"><div class="q">🧠 Quick check: Which gives the SUM per restaurant?</div><label><input type="radio" name="q197636" value="0"> Order.objects.aggregate(Sum('amount'))</label><label><input type="radio" name="q197636" value="1"> Order.objects.values('restaurant__name').annotate(Sum('amount'))</label><label><input type="radio" name="q197636" value="2"> Order.objects.count()</label><div class="why"><b>Answer:</b> <code>values()</code> chooses the group, <code>annotate()</code> calculates for each group.</div></div></section><section class="block reveal"><h2 id="fk">🔗 Relationships - Foreign keys</h2><p>A <b>ForeignKey</b> says 'this order belongs to one customer'. Many orders → one customer (<b>one-to-many</b>).</p>
+<div class="pairs"><div class="docbox"><b>Customer</b><br>id 1 · Aman<br>id 2 · Riya</div><div class="docbox"><b>Order</b><br>1 · <span class="ref">customer → 1</span><br>2 · <span class="ref">customer → 1</span><br>3 · <span class="ref">customer → 2</span></div></div><pre class="code" data-lang="python">customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name=&quot;orders&quot;)</pre><table class="t"><tr><th>Part</th><th>Meaning</th></tr><tr><td><code>Customer</code></td><td>the model it points to</td></tr><tr><td><code>on_delete=CASCADE</code></td><td>if the customer is deleted, <b>delete their orders too</b></td></tr><tr><td><code>related_name="orders"</code></td><td>the name for going <b>backwards</b>: <code>customer.orders.all()</code></td></tr></table><h3>Going forward and backward</h3><pre class="code" data-lang="python">order = Order.objects.get(pk=1)
+order.restaurant.name              # FORWARD: from the order to its restaurant
+order.restaurant.city
+aman = Customer.objects.get(name=&quot;Aman&quot;)
+aman.orders.count()                # BACKWARD: all orders of Aman (uses related_name)
+aman.orders.all()</pre><div class="out">Pizza Palace | Mumbai   ← restaurant name | city of order 1
+3 | [&#x27;Order 1: Aman - Margherita Pizza&#x27;, &#x27;Order 7: Aman - Margherita Pizza&#x27;]   ← Aman&#x27;s order count | two of them</div><h3>on_delete choices</h3><table class="t"><tr><th>Value</th><th>When the parent is deleted...</th></tr><tr><td><code>CASCADE</code></td><td>children are deleted too</td></tr><tr><td><code>PROTECT</code></td><td>deleting is <b>refused</b> while children exist</td></tr><tr><td><code>SET_NULL</code></td><td>the link becomes empty (needs <code>null=True</code>)</td></tr><tr><td><code>SET_DEFAULT</code></td><td>the link becomes the default value</td></tr><tr><td><code>DO_NOTHING</code></td><td>nothing (can break the database)</td></tr></table><div class="callout tip"><div class="ic">🎯</div><div><b class="t">Other relations</b><p><code>OneToOneField</code> = exactly one ↔ one (user ↔ profile). <code>ManyToManyField</code> = many ↔ many (students ↔ courses); Django makes the middle table for you.</p></div></div></section><section class="block reveal"><h2 id="admin">🧑‍💼 Django Admin - a free control panel</h2><p>Admin is a ready-made website where you can add, edit and delete your data. You get it for almost nothing:</p><pre class="code" data-lang="bash">python manage.py createsuperuser        # asks for username, email, password
+python manage.py runserver              # then open http://127.0.0.1:8000/admin/</pre><pre class="code" data-lang="python" data-label="orders/admin.py">from django.contrib import admin
+
+from .models import Customer, Order, Restaurant
+
+admin.site.register(Restaurant)
+admin.site.register(Customer)
+
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = (&quot;id&quot;, &quot;customer&quot;, &quot;restaurant&quot;, &quot;food_item&quot;, &quot;amount&quot;, &quot;status&quot;)
+    list_filter = (&quot;status&quot;, &quot;restaurant&quot;)
+    search_fields = (&quot;customer__name&quot;, &quot;food_item&quot;)</pre><table class="t"><tr><th>ModelAdmin option</th><th>Does</th></tr><tr><td><code>list_display</code></td><td>columns shown in the list</td></tr><tr><td><code>list_filter</code></td><td>filter box on the right</td></tr><tr><td><code>search_fields</code></td><td>search box (use <code>customer__name</code> to search through a link)</td></tr></table><h3>Users, groups and permissions</h3><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">👤</span><b>Users</b><span class="hid">In admin → <b>Users</b> → Add. Tick <b>Staff status</b> to allow admin login.</span></div><div class="st-node" data-hl=""><span class="em">👥</span><b>Groups</b><span class="hid">A group is a <b>bundle of permissions</b> (e.g. 'Cashiers'). Add users to the group.</span></div><div class="st-node" data-hl=""><span class="em">🔑</span><b>Permissions</b><span class="hid">Each model gets 4: <b>add, change, delete, view</b>. Give a group only what it needs.</span></div><div class="st-node" data-hl=""><span class="em">👑</span><b>Superuser</b><span class="hid">Has <b>every</b> permission automatically.</span></div></div></div><div class="callout warn"><div class="ic">⚠️</div><div><b class="t">Admin shows nothing?</b><p>You must <b>register</b> the model in <code>admin.py</code> (<code>admin.site.register(Order)</code>) and have run <code>migrate</code>.</p></div></div></section><section class="block reveal"><h2 id="db">🗄️ Database configuration</h2><p>Django uses <b>SQLite</b> (a single file) by default - perfect for exams. To use another database change <code>DATABASES</code> in <code>settings.py</code>:</p><div class="tabs"><div class="tab-pane" data-title="SQLite (default)"><pre class="code" data-lang="python">DATABASES = {
+    &quot;default&quot;: {
+        &quot;ENGINE&quot;: &quot;django.db.backends.sqlite3&quot;,
+        &quot;NAME&quot;: BASE_DIR / &quot;db.sqlite3&quot;,
+    }
+}</pre></div><div class="tab-pane" data-title="MySQL"><pre class="code" data-lang="python"># pip install mysqlclient      and create the database restaurant_db in MySQL first
+DATABASES = {
+    &quot;default&quot;: {
+        &quot;ENGINE&quot;: &quot;django.db.backends.mysql&quot;,
+        &quot;NAME&quot;: &quot;restaurant_db&quot;,
+        &quot;USER&quot;: &quot;root&quot;,
+        &quot;PASSWORD&quot;: &quot;your_password&quot;,
+        &quot;HOST&quot;: &quot;127.0.0.1&quot;,
+        &quot;PORT&quot;: &quot;3306&quot;,
+    }
+}</pre></div><div class="tab-pane" data-title="PostgreSQL"><pre class="code" data-lang="python"># pip install psycopg2-binary
+DATABASES = {
+    &quot;default&quot;: {
+        &quot;ENGINE&quot;: &quot;django.db.backends.postgresql&quot;,
+        &quot;NAME&quot;: &quot;restaurant_db&quot;,
+        &quot;USER&quot;: &quot;postgres&quot;,
+        &quot;PASSWORD&quot;: &quot;your_password&quot;,
+        &quot;HOST&quot;: &quot;127.0.0.1&quot;,
+        &quot;PORT&quot;: &quot;5432&quot;,
+    }
+}</pre></div></div><p>After changing it, run <code>python manage.py migrate</code> to build the tables in the new database. <code>python manage.py dbshell</code> opens that database's own prompt.</p></section><section class="block reveal"><label class="check"><input type="checkbox" data-ck="done:d5-models"><span><b>I finished this lesson</b> (your tick is saved in this browser and shows on the home page)</span></label></section><div class="pager"><a href="../django/d4-forms.html"><small>← Previous</small>4. Forms, GET/POST, CSRF</a><a class="nx" href="../django/d6-auth.html"><small>Next →</small>6. Cookies, sessions, login</a></div></main></div>
+<footer>Made for your practical exam + viva. Everything runs offline - no internet needed. Code on these pages was run and tested.</footer>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body></html>

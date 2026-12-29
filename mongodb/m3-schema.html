@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3. Schema design, validation, indexes - Exam Prep</title>
+<script>(function(){try{var t=localStorage.getItem("ep:theme");if(t!=="dark"&&t!=="light")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="mongo">
+<div class="top"><div class="in"><a class="brand" href="../index.html">📘 Exam Prep</a><a class="nav " href="../index.html">Home</a><a class="nav " href="../plan.html">Exam plan</a><a class="nav on" href="../mongodb/m1-basics.html">MongoDB</a><a class="nav " href="../django/d1-setup.html">Django</a><a class="nav " href="../cluster/c1-spark-basics.html">Cluster Computing</a><button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">🌙 Dark</button></div><div class="progress-top"></div></div>
+<div class="wrap"><aside class="side"><h4>On this page</h4><div class="toc"></div><div class="lessons"><h4>MongoDB lessons</h4><a class="" href="../mongodb/m1-basics.html">🧭 1. NoSQL and MongoDB basics</a><a class="" href="../mongodb/m2-crud.html">✏️ 2. CRUD: insert, find, update, delete</a><a class="cur" href="../mongodb/m3-schema.html">🧩 3. Schema design, validation, indexes</a><a class="" href="../mongodb/m4-aggregation.html">🏭 4. Aggregation pipeline</a><a class="" href="../mongodb/m5-python-jupyter.html">🐍 5. Python, PyMongo, Jupyter widgets</a><a class="" href="../mongodb/m6-practical.html">🎯 6. Practical questions (Solved)</a><a class="" href="../mongodb/m7-viva.html">🗣️ 7. Viva questions</a></div></aside><main><div class="hero reveal"><span class="tag">MongoDB · Lesson 3</span><h1>Schema design, validation and indexes</h1><p class="lead">A <b>schema</b> is just the plan: <i>what fields will my documents have?</i> MongoDB lets you change the plan easily - but a good plan still makes your code short and fast.</p></div><section class="block reveal"><h2 id="free">🆓 'Schema-less' really means 'flexible'</h2><p>MongoDB does not <i>force</i> every document to look alike. But a sensible app still keeps similar documents similar. Think of it as <b>rules you choose</b> instead of rules the database forces.</p><pre class="code" data-lang="js">{ order_id: 1, customer: &quot;Aman&quot;, amount: 560 }                  // fine
+{ order_id: 2, customer: &quot;Riya&quot;, amount: 240, coupon: &quot;NEW10&quot; } // also fine - extra field</pre><div class="callout simple"><div class="ic">💡</div><div><b class="t">Why it matters in the exam</b><p>Sometimes the <b>schema is given</b> (they tell you the fields). Sometimes you must <b>create it</b>. Both are easy if you follow the 5-step recipe below.</p></div></div></section><section class="block reveal"><h2 id="detective">🕵️ If the schema is NOT given - the 5-step recipe</h2>
+<ol>
+<li><b>Read all the tasks.</b> Underline every <i>noun</i> (restaurant, city, food item...) and every <i>number</i> (amount, quantity).</li>
+<li>Each underlined word becomes a <b>field</b>.</li>
+<li>Decide: <b>one collection</b> or more? (Exam rule: start with ONE collection, <code>orders</code>. It answers most questions.)</li>
+<li>Write <b>one sample document</b> on paper.</li>
+<li>Walk through each task and check: <i>"can I answer this from my fields?"</i></li>
+</ol>
+<p>Try it on the real exam question. <b>Click the yellow words</b> and watch the fields appear:</p>
+<div class="detective-wrap"><div class="detective">
+1. Display the top 3 <span class="hl" data-f="restaurant">restaurants</span> by <span class="hl" data-f="amount, status">revenue</span>.<br>
+2. Add a minimum order <span class="hl" data-f="amount">amount</span> filter.<br>
+3. Display the most popular <span class="hl" data-f="food_item, quantity">food item</span>.<br>
+4. Calculate the percentage of <span class="hl" data-f="status">cancelled</span> orders.<br>
+5. Display the <span class="hl" data-f="city">city</span>-wise sales chart.<br>
+6. Add a <span class="hl" data-f="customer">customer</span>-wise order history.<br>
+7. Add a button to export filtered orders to CSV.<br>
+8. Add a new order using an interactive form <span class="hl" data-f="order_id, order_date">(it needs an id and a date)</span>.
+</div><div class="fields"></div><p><button class="btn small ghost reveal-all">Reveal all fields</button></p></div><p>That gives exactly our schema - and one sample document:</p><pre class="code" data-lang="js">{
+  order_id: 1,
+  customer: &quot;Aman&quot;,
+  restaurant: &quot;Spice Garden&quot;,
+  city: &quot;Delhi&quot;,
+  food_item: &quot;Butter Chicken&quot;,
+  quantity: 2,
+  amount: 640,
+  status: &quot;Delivered&quot;,       // or &quot;Cancelled&quot;
+  order_date: &quot;2026-01-05&quot;
+}</pre><div class="callout paper"><div class="ic">📝</div><div><b class="t">Paper habit</b><p>Write this sample document at the <b>top of your answer sheet</b>. It tells the examiner (and you) which field names you will use. Then you never spell a field two ways.</p></div></div></section><section class="block reveal"><h2 id="embed">📦 Embedding vs Referencing</h2>
+<p>Two ways to connect data. Use the tabs and compare:</p><div class="tabs"><div class="tab-pane" data-title="📦 Embedding (put inside)"><p><b>Idea:</b> keep related data <i>inside</i> the same document.</p><div class="docbox">{ <b>order_id</b>: 1, customer: "Aman",<div class="nest">restaurant: { name: "Spice Garden", city: "Delhi" }</div><div class="nest">items: [ { food: "Naan", qty: 2 }, { food: "Paneer Tikka", qty: 1 } ]</div>}</div>
+<p>✅ One read gets everything &nbsp; ✅ Fast &nbsp; ⚠️ Data can repeat &nbsp; ⚠️ Document can grow too big (limit 16 MB)</p></div><div class="tab-pane" data-title="🔗 Referencing (point to it)"><p><b>Idea:</b> keep data in <i>separate collections</i> and store the other document's <code>_id</code>.</p>
+<div class="pairs"><div class="docbox"><b>orders</b><br>{ order_id: 1, <span class="ref">restaurant_id: 7</span>, <span class="ref">customer_id: 3</span> }</div>
+<div class="docbox"><b>restaurants</b><br>{ <b>_id: 7</b>, name: "Spice Garden", city: "Delhi" }<br><b>customers</b><br>{ <b>_id: 3</b>, name: "Aman" }</div></div>
+<p>✅ No repeated data &nbsp; ✅ Change a name once &nbsp; ⚠️ Needs a second query or <code>$lookup</code> (like a JOIN)</p></div></div>
+<h3>How to choose (easy rules)</h3><table class="t"><tr><th>Choose EMBEDDING when...</th><th>Choose REFERENCING when...</th></tr><tr><td>data is read <b>together</b> (order + its items)</td><td>data is used by <b>many</b> documents (one restaurant, thousands of orders)</td></tr><tr><td>the inside part is <b>small</b> and has a limit</td><td>the list can grow <b>without limit</b> (all orders of a customer, forever)</td></tr><tr><td>the inside data rarely changes alone</td><td>the data changes on its own (restaurant changes its name)</td></tr></table>
+<h3>The three relationship types</h3><div class="grid"><div class="card"><div class="em">1️⃣↔1️⃣</div><h3>One-to-One</h3><p>One restaurant ↔ one address. Usually <b>embed</b> the address inside the restaurant.</p></div><div class="card"><div class="em">1️⃣↔🔢</div><h3>One-to-Many</h3><p>One restaurant ↔ many orders. <b>Reference</b> (store <code>restaurant_id</code> in each order) - or embed a few small items.</p></div><div class="card"><div class="em">🔢↔🔢</div><h3>Many-to-Many</h3><p>Customers ↔ restaurants (a customer eats at many; a restaurant has many customers). Use <b>arrays of ids</b> or a separate 'orders' collection in the middle.</p></div></div><div class="quiz" data-answer="1"><div class="q">🧠 Quick check: A customer can place unlimited orders over the years. How should orders connect to the customer?</div><label><input type="radio" name="q857946" value="0"> Embed all orders inside the customer document</label><label><input type="radio" name="q857946" value="1"> Keep orders in their own collection and store <code>customer_id</code> in each order</label><label><input type="radio" name="q857946" value="2"> Not possible in MongoDB</label><div class="why"><b>Answer:</b> The list grows without limit, so reference it. Embedding an ever-growing list can hit the 16 MB document limit.</div></div></section><section class="block reveal"><h2 id="lookup">🔗 Joining referenced data with $lookup</h2><p>If you referenced, <code>$lookup</code> brings the other document in - like a SQL JOIN.</p><pre class="code" data-lang="js">db.orders.aggregate([
+  { $lookup: {
+      from: &quot;restaurants&quot;,          // the other collection
+      localField: &quot;restaurant_id&quot;,  // field in orders
+      foreignField: &quot;_id&quot;,          // field in restaurants
+      as: &quot;restaurant&quot;              // new field that will hold the match
+  } }
+])</pre><div class="callout paper"><div class="ic">📝</div><div><b class="t">Exam decision</b><p>If the question gives <b>one big table</b> of orders, keep <b>one collection</b> (what we do). Only split into more collections if the question says <i>'restaurants and customers are separate data'</i>.</p></div></div></section><section class="block reveal"><h2 id="valid">🛡️ Validation rules and constraints</h2><p>You can ask MongoDB to <b>refuse bad documents</b> - this is the 'schema rule' feature.</p><pre class="code" data-lang="js">db.createCollection(&quot;orders&quot;, {
+  validator: { $jsonSchema: {
+    bsonType: &quot;object&quot;,
+    required: [&quot;customer&quot;, &quot;restaurant&quot;, &quot;amount&quot;, &quot;status&quot;],        // these must exist
+    properties: {
+      amount: { bsonType: &quot;int&quot;, minimum: 1, description: &quot;must be a number above 0&quot; },
+      status: { enum: [&quot;Delivered&quot;, &quot;Cancelled&quot;] }                   // only these two words
+    }
+  } }
+})</pre><p>Now <code>insertOne({customer:'A', amount: -5})</code> is <b>rejected</b>. Another constraint is a <b>unique index</b>:</p><pre class="code" data-lang="js">db.orders.createIndex({ order_id: 1 }, { unique: true })   // no two orders can share an order_id</pre><div class="quiz" data-answer="1"><div class="q">🧠 Quick check: What does a <b>unique index</b> do?</div><label><input type="radio" name="q892552" value="0"> Makes queries slower on purpose</label><label><input type="radio" name="q892552" value="1"> Refuses two documents with the same value in that field</label><label><input type="radio" name="q892552" value="2"> Deletes old documents</label><div class="why"><b>Answer:</b> It is a constraint: duplicates are rejected, like a primary key.</div></div></section><section class="block reveal"><h2 id="index">⚡ Indexes - the book's index</h2>
+<p>Without an index MongoDB reads <b>every document</b> to answer your query (a <b>collection scan</b> - like reading a whole book to find one word). An <b>index</b> is like the index at the back of a book: it jumps straight to the page.</p><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">🐢</span><b>No index</b><span class="hid">Query <code>{ city: 'Delhi' }</code> → MongoDB checks all 1,000,000 orders one by one (COLLSCAN).</span></div><div class="st-node" data-hl=""><span class="em">📇</span><b>Create index</b><span class="hid"><code>db.orders.createIndex({ city: 1 })</code> builds a sorted list of cities with pointers to documents.</span></div><div class="st-node" data-hl=""><span class="em">🚀</span><b>With index</b><span class="hid">The same query now jumps to 'Delhi' in the sorted list (IXSCAN) and reads only those orders.</span></div><div class="st-node" data-hl=""><span class="em">⚖️</span><b>The trade-off</b><span class="hid">Indexes make <b>reads fast</b> but <b>writes a little slower</b> and use memory. Index only the fields you search often.</span></div></div></div><table class="t"><tr><th>Type</th><th>Command</th><th>Use</th></tr><tr><td>Single field</td><td><code>createIndex({ city: 1 })</code></td><td>searching by one field</td></tr><tr><td>Compound</td><td><code>createIndex({ city: 1, amount: -1 })</code></td><td>filter by city, then sort by amount</td></tr><tr><td>Text</td><td><code>createIndex({ food_item: "text" })</code></td><td>search words inside text</td></tr><tr><td>Unique</td><td><code>createIndex({ order_id: 1 }, { unique: true })</code></td><td>no duplicates</td></tr></table>
+<h3>See the proof with explain()</h3><pre class="code" data-lang="js">db.orders.find({ city: &quot;Delhi&quot; }).explain(&quot;executionStats&quot;)
+// look at:  winningPlan.stage        COLLSCAN  (slow)  or  IXSCAN (uses the index - fast)
+//           totalDocsExamined         documents it had to read
+//           nReturned                 documents it gave back
+//           executionTimeMillis       time taken</pre><div class="callout tip"><div class="ic">🎯</div><div><b class="t">Covered query</b><p>If the index contains <b>all fields the query needs</b> (filter + the fields you show), MongoDB answers from the index alone and never opens the documents. That is a <b>covered query</b> - the fastest kind. (Hide <code>_id</code> in the projection.)</p></div></div><div class="callout paper"><div class="ic">📝</div><div><b class="t">Viva line</b><p><i>'Why index?'</i> → 'To make searching and sorting fast without scanning every document. The cost is extra space and slightly slower writes.'</p></div></div></section><section class="block reveal"><h2 id="best">🏅 Data-modeling best practices</h2><ul>
+<li>Design for <b>how you read</b> the data, not for how it looks in a diagram.</li><li>Data that is <b>read together</b> should live together (embed).</li>
+<li>Do not embed lists that can grow forever.</li><li>Use the <b>same field name</b> and the <b>same type</b> everywhere (<code>amount</code> always a number, never "560").</li>
+<li>Put <b>dates as real Date values</b> if you will filter by date (our practice data uses text <code>"2026-01-05"</code> because it sorts correctly as text).</li>
+<li>Add indexes for the fields you filter and sort on.</li></ul></section><section class="block reveal"><label class="check"><input type="checkbox" data-ck="done:m3-schema"><span><b>I finished this lesson</b> (your tick is saved in this browser and shows on the home page)</span></label></section><div class="pager"><a href="../mongodb/m2-crud.html"><small>← Previous</small>2. CRUD: insert, find, update, delete</a><a class="nx" href="../mongodb/m4-aggregation.html"><small>Next →</small>4. Aggregation pipeline</a></div></main></div>
+<footer>Made for your practical exam + viva. Everything runs offline - no internet needed. Code on these pages was run and tested.</footer>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body></html>

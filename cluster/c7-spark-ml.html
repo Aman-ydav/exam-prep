@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7. Machine learning (PySpark) - Exam Prep</title>
+<script>(function(){try{var t=localStorage.getItem("ep:theme");if(t!=="dark"&&t!=="light")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="cluster">
+<div class="top"><div class="in"><a class="brand" href="../index.html">📘 Exam Prep</a><a class="nav " href="../index.html">Home</a><a class="nav " href="../plan.html">Exam plan</a><a class="nav " href="../mongodb/m1-basics.html">MongoDB</a><a class="nav " href="../django/d1-setup.html">Django</a><a class="nav on" href="../cluster/c1-spark-basics.html">Cluster Computing</a><button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">🌙 Dark</button></div><div class="progress-top"></div></div>
+<div class="wrap"><aside class="side"><h4>On this page</h4><div class="toc"></div><div class="lessons"><h4>Cluster Computing lessons</h4><a class="" href="../cluster/c1-spark-basics.html">🧭 1. Introduction to Spark</a><a class="" href="../cluster/c2-scala.html">🧪 2. Scala programming</a><a class="" href="../cluster/c3-rdd.html">📚 3. RDDs</a><a class="" href="../cluster/c4-graphx.html">🕸️ 4. GraphX</a><a class="" href="../cluster/c5-spark-sql.html">🗃️ 5. Spark SQL</a><a class="" href="../cluster/c6-kafka-streaming.html">🌊 6. Kafka and Spark Streaming</a><a class="cur" href="../cluster/c7-spark-ml.html">🤖 7. Machine learning (PySpark)</a><a class="" href="../cluster/c8-exam-solutions.html">🎯 8. Practice questions, solved</a><a class="" href="../cluster/c9-viva.html">🗣️ 9. Viva questions</a></div></aside><main><div class="hero reveal"><span class="tag">Cluster Computing · Lesson 7</span><h1>Machine learning with Spark MLlib and PySpark</h1><p class="lead">Machine learning = teaching a computer to <b>learn a pattern from examples</b> so it can guess new cases. Spark MLlib does this on big data. All programs below ran for real and the results are printed.</p></div><section class="block reveal"><h2 id="ml">🤖 What is machine learning? Techniques</h2><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">📚</span><b>Examples</b><span class="hid">Past data: hours studied + attendance → did the student pass?</span></div><div class="st-node" data-hl=""><span class="em">🧠</span><b>Learn</b><span class="hid">The computer finds a pattern (a <b>model</b>).</span></div><div class="st-node" data-hl=""><span class="em">🔮</span><b>Predict</b><span class="hid">Give it a new student; it guesses pass or fail.</span></div><div class="st-node" data-hl=""><span class="em">📏</span><b>Evaluate</b><span class="hid">Check the guesses against the truth on data it <b>has not seen</b>.</span></div></div></div><table class="t"><tr><th>Technique</th><th>Idea</th><th>Examples in your syllabus</th></tr><tr><td><b>Supervised - regression</b></td><td>predict a <b>number</b> (labelled examples)</td><td>Linear Regression (house price)</td></tr><tr><td><b>Supervised - classification</b></td><td>predict a <b>category</b> (labelled examples)</td><td>Logistic Regression, Decision Tree, SVM, Naive Bayes (pass/fail)</td></tr><tr><td><b>Unsupervised - clustering</b></td><td>find <b>groups</b> with no labels</td><td>K-means</td></tr></table><div class="callout simple"><div class="ic">💡</div><div><b class="t">PySpark in one line</b><p><b>PySpark</b> = using Spark from <b>Python</b>. Spark MLlib is Spark's machine-learning library; its modern API is <code>pyspark.ml</code> and works on DataFrames.</p></div></div></section><section class="block reveal"><h2 id="concepts">🔑 Key concepts of Spark ML</h2><table class="t"><tr><th>Word</th><th>Plain meaning</th><th>Example</th></tr><tr><td><b>DataFrame</b></td><td>the data table</td><td>columns: area, bedrooms, price</td></tr><tr><td><b>Features</b></td><td>the inputs the model looks at</td><td>area, bedrooms</td></tr><tr><td><b>Label</b></td><td>the answer we want to predict</td><td>price (or pass/fail)</td></tr><tr><td><b>Transformer</b></td><td>changes a DataFrame into another (has <code>.transform()</code>)</td><td><code>VectorAssembler</code>, a trained model</td></tr><tr><td><b>Estimator</b></td><td>learns from data (has <code>.fit()</code>) and gives a model</td><td><code>LinearRegression()</code></td></tr><tr><td><b>Pipeline</b></td><td>a chain of steps run in order</td><td>assembler → scaler → model</td></tr><tr><td><b>Evaluator</b></td><td>scores predictions</td><td><code>RegressionEvaluator</code></td></tr></table><h3>The recipe you repeat for every algorithm</h3><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">1️⃣</span><b>Make a DataFrame</b><span class="hid"><code>spark.createDataFrame(rows, [...])</code> or read a CSV.</span></div><div class="st-node" data-hl=""><span class="em">2️⃣</span><b>Assemble features</b><span class="hid"><code>VectorAssembler</code> packs all input columns into ONE column called <code>features</code>.</span></div><div class="st-node" data-hl=""><span class="em">3️⃣</span><b>Split</b><span class="hid"><code>randomSplit([0.7, 0.3])</code> into training and testing parts.</span></div><div class="st-node" data-hl=""><span class="em">4️⃣</span><b>Fit</b><span class="hid"><code>model = Algorithm().fit(train)</code> - learning happens here.</span></div><div class="st-node" data-hl=""><span class="em">5️⃣</span><b>Predict</b><span class="hid"><code>model.transform(test)</code> adds a <code>prediction</code> column.</span></div><div class="st-node" data-hl=""><span class="em">6️⃣</span><b>Evaluate</b><span class="hid">an Evaluator gives accuracy, RMSE, R² ...</span></div></div></div><div class="callout paper"><div class="ic">📝</div><div><b class="t">Why split into train and test?</b><p>Like a student who sees the <b>exam paper</b> in advance: if you test on the data the model learned from, the score looks great but means nothing. Test on <b>unseen</b> data.</p></div></div></section><section class="block reveal"><h2 id="features">🔧 Feature extraction and transformation (Unit III)</h2><p>Models need <b>numbers</b>. These tools turn raw columns into good numbers:</p><table class="t"><tr><th>Tool</th><th>Job</th></tr><tr><td><code>StringIndexer</code></td><td>text categories → numbers (Delhi→0, Mumbai→1)</td></tr><tr><td><code>VectorAssembler</code></td><td>many columns → one <code>features</code> vector</td></tr><tr><td><code>MinMaxScaler</code> / <code>StandardScaler</code></td><td>put numbers on the same scale (0-1) so big numbers do not dominate</td></tr><tr><td><code>Tokenizer</code></td><td>sentence → list of words</td></tr><tr><td><code>HashingTF</code> + <code>IDF</code></td><td>words → numbers showing how important each word is (TF-IDF)</td></tr></table><pre class="code" data-lang="python" data-label="ml_features.py"># Feature extraction and transformation: turn raw columns into numbers a model can use
+from pyspark.sql import SparkSession
+from pyspark.ml.feature import StringIndexer, VectorAssembler, MinMaxScaler, Tokenizer, HashingTF, IDF
+
+spark = SparkSession.builder.appName(&quot;features&quot;).master(&quot;local[*]&quot;).getOrCreate()
+spark.sparkContext.setLogLevel(&quot;ERROR&quot;)
+
+# 1. StringIndexer: words -&gt; numbers
+df = spark.createDataFrame([(&quot;Delhi&quot;, 30), (&quot;Mumbai&quot;, 45), (&quot;Delhi&quot;, 25), (&quot;Pune&quot;, 50)], [&quot;city&quot;, &quot;age&quot;])
+indexed = StringIndexer(inputCol=&quot;city&quot;, outputCol=&quot;city_index&quot;).fit(df).transform(df)
+indexed.show()
+
+# 2. VectorAssembler + MinMaxScaler: put numbers on the same 0-1 scale
+vec = VectorAssembler(inputCols=[&quot;city_index&quot;, &quot;age&quot;], outputCol=&quot;features&quot;).transform(indexed)
+scaled = MinMaxScaler(inputCol=&quot;features&quot;, outputCol=&quot;scaled&quot;).fit(vec).transform(vec)
+scaled.select(&quot;city&quot;, &quot;age&quot;, &quot;scaled&quot;).show(truncate=False)
+
+# 3. Text -&gt; numbers (TF-IDF): which words matter in each sentence?
+docs = spark.createDataFrame([(0, &quot;spark is fast&quot;), (1, &quot;spark runs on a cluster&quot;), (2, &quot;hadoop is old&quot;)], [&quot;id&quot;, &quot;text&quot;])
+words = Tokenizer(inputCol=&quot;text&quot;, outputCol=&quot;words&quot;).transform(docs)
+tf = HashingTF(inputCol=&quot;words&quot;, outputCol=&quot;tf&quot;, numFeatures=16).transform(words)
+tfidf = IDF(inputCol=&quot;tf&quot;, outputCol=&quot;tfidf&quot;).fit(tf).transform(tf)
+tfidf.select(&quot;text&quot;, &quot;words&quot;).show(truncate=False)
+print(&quot;TF-IDF vectors made:&quot;, tfidf.count(), &quot;rows with&quot;, len(tfidf.first()[&quot;tfidf&quot;]), &quot;numbers each&quot;)
+spark.stop()</pre><div class="out">+------+---+----------+
+|  city|age|city_index|
++------+---+----------+
+| Delhi| 30|       0.0|
+|Mumbai| 45|       1.0|
+| Delhi| 25|       0.0|
+|  Pune| 50|       2.0|
++------+---+----------+
++------+---+---------+
+|city  |age|scaled   |
++------+---+---------+
+|Delhi |30 |[0.0,0.2]|
+|Mumbai|45 |[0.5,0.8]|
+|Delhi |25 |[0.0,0.0]|
+|Pune  |50 |[1.0,1.0]|
++------+---+---------+
++-----------------------+-----------------------------+
+|text                   |words                        |
++-----------------------+-----------------------------+
+|spark is fast          |[spark, is, fast]            |
+|spark runs on a cluster|[spark, runs, on, a, cluster]|
+|hadoop is old          |[hadoop, is, old]            |
++-----------------------+-----------------------------+
+TF-IDF vectors made: 3 rows with 16 numbers each</div></section><section class="block reveal"><h2 id="linear">📈 Linear Regression - predict house prices</h2><p>Finds the <b>best straight line</b> (or plane) through the data, e.g. <i>price = 0.04 × area + 3 × bedrooms + ...</i>. Used to predict a <b>number</b>.</p><pre class="code" data-lang="python" data-label="ml_regression.py"># Linear Regression: predict house prices, then judge the model with RMSE, MAE and R2
+from pyspark.sql import SparkSession
+from pyspark.ml.feature import VectorAssembler
+from pyspark.ml.regression import LinearRegression
+from pyspark.ml.evaluation import RegressionEvaluator
+
+spark = SparkSession.builder.appName(&quot;ml_regression&quot;).master(&quot;local[*]&quot;).getOrCreate()
+spark.sparkContext.setLogLevel(&quot;ERROR&quot;)
+
+rows = [(650, 1, 27.5), (800, 2, 36.4), (950, 2, 40.1), (1100, 3, 50.8), (1250, 3, 55.2), (1400, 3, 60.1),
+        (1550, 4, 70.9), (1700, 4, 75.3), (1850, 4, 79.8), (2000, 5, 90.6), (2150, 5, 95.2), (2300, 5, 99.7)]
+df = spark.createDataFrame(rows, [&quot;area&quot;, &quot;bedrooms&quot;, &quot;price&quot;])          # price in lakhs
+
+assembler = VectorAssembler(inputCols=[&quot;area&quot;, &quot;bedrooms&quot;], outputCol=&quot;features&quot;)   # many columns -&gt; ONE &#x27;features&#x27; column
+data = assembler.transform(df).select(&quot;features&quot;, &quot;price&quot;)
+train, test = data.randomSplit([0.75, 0.25], seed=42)
+
+model = LinearRegression(featuresCol=&quot;features&quot;, labelCol=&quot;price&quot;).fit(train)       # learn
+pred = model.transform(test)                                                        # guess on unseen rows
+pred.show()
+
+for metric in [&quot;rmse&quot;, &quot;mae&quot;, &quot;r2&quot;]:
+    value = RegressionEvaluator(labelCol=&quot;price&quot;, predictionCol=&quot;prediction&quot;, metricName=metric).evaluate(pred)
+    print(metric.upper(), &quot;=&quot;, round(value, 3))
+
+new_house = spark.createDataFrame([(1200, 3)], [&quot;area&quot;, &quot;bedrooms&quot;])
+print(&quot;Predicted price for 1200 sq ft, 3 bedrooms:&quot;, round(model.transform(assembler.transform(new_house)).first()[&quot;prediction&quot;], 2), &quot;lakhs&quot;)
+spark.stop()</pre><div class="out">+------------+-----+-----------------+
+|    features|price|       prediction|
++------------+-----+-----------------+
+| [950.0,2.0]| 40.1| 41.3217081850534|
+|[1100.0,3.0]| 50.8|50.49928825622745|
+|[1550.0,4.0]| 70.9|69.93309608540896|
+|[1700.0,4.0]| 75.3|75.06120996441271|
+|[2000.0,5.0]| 90.6|89.36690391459048|
++------------+-----+-----------------+
+RMSE = 0.905
+MAE = 0.792
+R2 = 0.997
+Predicted price for 1200 sq ft, 3 bedrooms: 53.92 lakhs</div><div class="callout simple"><div class="ic">💡</div><div><b class="t">Reading the result</b><p>The <b>RMSE/MAE</b> are small compared with the prices (tens of lakhs) and <b>R² is close to 1</b>, so the straight line fits well. Your own numbers may differ slightly because the random split differs; the seed makes it repeat here.</p></div></div></section><section class="block reveal"><h2 id="classify">✅ Classification - Logistic Regression, Decision Tree, Naive Bayes, SVM</h2><p>Predict a <b>category</b>: here <b>pass (1) or fail (0)</b> from hours studied and attendance.</p><table class="t"><tr><th>Algorithm</th><th>Plain idea</th></tr><tr><td><b>Logistic Regression</b></td><td>draws a boundary and gives a <b>probability</b> of pass (despite the name, it classifies)</td></tr><tr><td><b>Decision Tree</b></td><td>asks a chain of yes/no questions: <i>hours &gt; 4?</i> then <i>attendance &gt; 70?</i></td></tr><tr><td><b>Naive Bayes</b></td><td>uses probabilities: how common is each feature among passers vs failers?</td></tr><tr><td><b>SVM</b> (support vector machine)</td><td>finds the <b>widest gap</b> line that separates the two classes</td></tr></table><pre class="code" data-lang="python" data-label="ml_classification.py"># Logistic Regression, Decision Tree, Naive Bayes and SVM: predict student PASS (1) / FAIL (0)
+from pyspark.sql import SparkSession
+from pyspark.ml.feature import VectorAssembler
+from pyspark.ml.classification import LogisticRegression, DecisionTreeClassifier, NaiveBayes, LinearSVC
+from pyspark.ml.evaluation import MulticlassClassificationEvaluator
+
+spark = SparkSession.builder.appName(&quot;ml_classification&quot;).master(&quot;local[*]&quot;).getOrCreate()
+spark.sparkContext.setLogLevel(&quot;ERROR&quot;)
+
+rows = [(1.0, 40, 0), (2.0, 50, 0), (2.5, 55, 0), (3.0, 60, 0), (3.5, 62, 0), (4.0, 70, 1), (4.5, 72, 1), (5.0, 80, 1),
+        (5.5, 78, 1), (6.0, 85, 1), (6.5, 90, 1), (7.0, 92, 1), (1.5, 45, 0), (5.2, 88, 1)]
+df = spark.createDataFrame(rows, [&quot;hours&quot;, &quot;attendance&quot;, &quot;label&quot;])
+data = VectorAssembler(inputCols=[&quot;hours&quot;, &quot;attendance&quot;], outputCol=&quot;features&quot;).transform(df).select(&quot;features&quot;, &quot;label&quot;)
+train, test = data.randomSplit([0.7, 0.3], seed=7)
+
+models = {
+    &quot;Logistic Regression&quot;: LogisticRegression(maxIter=50),
+    &quot;Decision Tree&quot;: DecisionTreeClassifier(maxDepth=3),
+    &quot;Naive Bayes&quot;: NaiveBayes(),
+    &quot;SVM (LinearSVC)&quot;: LinearSVC(maxIter=50),
+}
+accuracy = MulticlassClassificationEvaluator(labelCol=&quot;label&quot;, predictionCol=&quot;prediction&quot;, metricName=&quot;accuracy&quot;)
+for name, algo in models.items():
+    pred = algo.fit(train).transform(test)
+    print(f&quot;{name:20} accuracy = {accuracy.evaluate(pred):.2f}&quot;)
+
+# Confusion matrix for logistic regression: rows = real label, columns = what the model said
+pred = LogisticRegression(maxIter=50).fit(train).transform(test)
+pred.groupBy(&quot;label&quot;).pivot(&quot;prediction&quot;, [0.0, 1.0]).count().na.fill(0).orderBy(&quot;label&quot;).show()
+spark.stop()</pre><div class="out">Logistic Regression  accuracy = 1.00
+Decision Tree        accuracy = 1.00
+Naive Bayes          accuracy = 0.80
+SVM (LinearSVC)      accuracy = 1.00
++-----+---+---+
+|label|0.0|1.0|
++-----+---+---+
+|    0|  2|  0|
+|    1|  0|  3|
++-----+---+---+</div><div class="callout warn"><div class="ic">⚠️</div><div><b class="t">A tiny dataset gives a lumpy score</b><p>With only a handful of test rows, accuracy jumps in big steps (like 1.00 or 0.75). Real projects use much more data. In the viva say: <i>'The data is small, so the accuracy is only a demonstration.'</i></p></div></div></section><section class="block reveal"><h2 id="kmeans">🎯 K-means clustering</h2><p>No labels here. We ask: <i>'split these customers into <b>k</b> groups of similar customers'</i>. Watch the idea:</p><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">📍</span><b>Pick k centres</b><span class="hid">Choose k = 3. Put 3 starting 'centres' on the map.</span></div><div class="st-node" data-hl=""><span class="em">🧲</span><b>Assign</b><span class="hid">Every point joins the <b>nearest centre</b>.</span></div><div class="st-node" data-hl=""><span class="em">↔️</span><b>Move</b><span class="hid">Each centre moves to the <b>average</b> of its points.</span></div><div class="st-node" data-hl=""><span class="em">🔁</span><b>Repeat</b><span class="hid">Assign and move again until nothing changes. You now have 3 groups.</span></div></div></div><pre class="code" data-lang="python" data-label="ml_kmeans.py"># K-means clustering: group customers by yearly spend and number of visits
+from pyspark.sql import SparkSession
+from pyspark.ml.feature import VectorAssembler
+from pyspark.ml.clustering import KMeans
+
+spark = SparkSession.builder.appName(&quot;ml_kmeans&quot;).master(&quot;local[*]&quot;).getOrCreate()
+spark.sparkContext.setLogLevel(&quot;ERROR&quot;)
+
+rows = [(1, 5, 2), (2, 6, 3), (1, 4, 2), (20, 30, 25), (22, 28, 27), (21, 32, 24), (60, 80, 70), (62, 78, 72), (58, 82, 68)]
+df = spark.createDataFrame(rows, [&quot;spend&quot;, &quot;visits&quot;, &quot;items&quot;])
+data = VectorAssembler(inputCols=[&quot;spend&quot;, &quot;visits&quot;, &quot;items&quot;], outputCol=&quot;features&quot;).transform(df)
+
+model = KMeans(k=3, seed=1).fit(data)            # k = how many groups we want
+print(&quot;Centres:&quot;)
+for c in sorted(model.clusterCenters(), key=lambda v: v[0]):
+    print([round(float(x), 1) for x in c])
+model.transform(data).select(&quot;spend&quot;, &quot;visits&quot;, &quot;prediction&quot;).orderBy(&quot;spend&quot;).show()
+spark.stop()</pre><div class="out">Centres:
+[1.3, 5.0, 2.3]
+[21.0, 30.0, 25.3]
+[60.0, 80.0, 70.0]
++-----+------+----------+
+|spend|visits|prediction|
++-----+------+----------+
+|    1|     5|         2|
+|    1|     4|         2|
+|    2|     6|         2|
+|   20|    30|         0|
+|   21|    32|         0|
+|   22|    28|         0|
+|   58|    82|         1|
+|   60|    80|         1|
+|   62|    78|         1|
++-----+------+----------+</div><div class="callout simple"><div class="ic">💡</div><div><b class="t">Choosing k</b><p>You choose <b>k</b> yourself (try 2, 3, 4 and compare). K-means is <b>unsupervised</b> because no answers were given.</p></div></div></section><section class="block reveal"><h2 id="eval">📏 Evaluation: confusion matrix, R², RMSE, MAE, heat map</h2><h3>Regression: how far off are the guesses?</h3><p>Tiny example. Real prices 10, 20, 30. Model said 12, 18, 33. Errors = 2, −2, 3.</p><table class="t"><tr><th>Measure</th><th>Idea</th><th>Our example</th></tr><tr><td><b>MAE</b> (mean absolute error)</td><td>average size of the errors (ignore + / −)</td><td>(2 + 2 + 3) / 3 = <b>2.33</b></td></tr><tr><td><b>RMSE</b> (root mean squared error)</td><td>like MAE but <b>big errors count extra</b></td><td>√((4 + 4 + 9) / 3) = <b>2.38</b></td></tr><tr><td><b>R²</b></td><td>how much of the ups-and-downs the model explains. 1 = perfect, 0 = no better than guessing the average</td><td>1 − 17 / 200 = <b>0.915</b></td></tr></table><h3>Classification: the confusion matrix</h3><table class="t"><tr><th></th><th>Model said PASS</th><th>Model said FAIL</th></tr><tr><td><b>Really PASS</b></td><td>✅ <b>TP</b> true positive</td><td>❌ <b>FN</b> false negative (missed)</td></tr><tr><td><b>Really FAIL</b></td><td>❌ <b>FP</b> false positive (false alarm)</td><td>✅ <b>TN</b> true negative</td></tr></table><table class="t"><tr><th>Measure</th><th>Formula</th><th>Plain meaning</th></tr><tr><td>Accuracy</td><td>(TP + TN) / all</td><td>how often the model is right</td></tr><tr><td>Precision</td><td>TP / (TP + FP)</td><td>when it says PASS, how often is it right?</td></tr><tr><td>Recall</td><td>TP / (TP + FN)</td><td>of the real passers, how many did it find?</td></tr></table><h3>Correlation heat map</h3><p>A <b>correlation</b> between two columns is a number from <b>−1 to +1</b>: +1 = they rise together, −1 = one rises while the other falls, 0 = unrelated. A <b>heat map</b> paints that table with colours so patterns jump out.</p><pre class="code" data-lang="python" data-label="ml_heatmap.py"># Correlation heat map: which columns move together?
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)                       # draw to a file (remove this line in Jupyter)
+import matplotlib.pyplot as plt
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder.appName(&quot;heatmap&quot;).master(&quot;local[*]&quot;).getOrCreate()
+spark.sparkContext.setLogLevel(&quot;ERROR&quot;)
+rows = [(650, 1, 27.5), (800, 2, 36.4), (950, 2, 40.1), (1100, 3, 50.8), (1250, 3, 55.2), (1400, 3, 60.1), (1700, 4, 75.3), (2000, 5, 90.6)]
+df = spark.createDataFrame(rows, [&quot;area&quot;, &quot;bedrooms&quot;, &quot;price&quot;])
+
+corr = df.toPandas().corr()                 # a small table of correlations (-1 to +1)
+print(corr.round(2))
+plt.imshow(corr, cmap=&quot;coolwarm&quot;, vmin=-1, vmax=1)
+plt.colorbar()
+plt.xticks(range(len(corr)), corr.columns)
+plt.yticks(range(len(corr)), corr.columns)
+plt.title(&quot;Correlation heat map&quot;)
+plt.savefig(&quot;heatmap.png&quot;)                  # in Jupyter use plt.show()
+spark.stop()</pre><div class="out">area  bedrooms  price
+area      1.00      0.97   1.00
+bedrooms  0.97      1.00   0.99
+price     1.00      0.99   1.00</div><div class="callout paper"><div class="ic">📝</div><div><b class="t">Reading it</b><p>Area and price have correlation close to <b>+1</b>: bigger houses cost more. Red/warm squares = strong positive; blue = negative.</p></div></div><div class="quiz" data-answer="1"><div class="q">🧠 Quick check: A model has R² = 0.95. What does that mean?</div><label><input type="radio" name="q508591" value="0"> It is 95% accurate on every row</label><label><input type="radio" name="q508591" value="1"> It explains about 95% of the variation in the target - a good fit</label><label><input type="radio" name="q508591" value="2"> It made 95 mistakes</label><div class="why"><b>Answer:</b> R² is the share of the target's variation the model explains.</div></div></section><section class="block reveal"><label class="check"><input type="checkbox" data-ck="done:c7-spark-ml"><span><b>I finished this lesson</b> (your tick is saved in this browser and shows on the home page)</span></label></section><div class="pager"><a href="../cluster/c6-kafka-streaming.html"><small>← Previous</small>6. Kafka and Spark Streaming</a><a class="nx" href="../cluster/c8-exam-solutions.html"><small>Next →</small>8. Practice questions, solved</a></div></main></div>
+<footer>Made for your practical exam + viva. Everything runs offline - no internet needed. Code on these pages was run and tested.</footer>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body></html>

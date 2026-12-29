@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6. Practical questions (Solved) - Exam Prep</title>
+<script>(function(){try{var t=localStorage.getItem("ep:theme");if(t!=="dark"&&t!=="light")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="mongo">
+<div class="top"><div class="in"><a class="brand" href="../index.html">📘 Exam Prep</a><a class="nav " href="../index.html">Home</a><a class="nav " href="../plan.html">Exam plan</a><a class="nav on" href="../mongodb/m1-basics.html">MongoDB</a><a class="nav " href="../django/d1-setup.html">Django</a><a class="nav " href="../cluster/c1-spark-basics.html">Cluster Computing</a><button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">🌙 Dark</button></div><div class="progress-top"></div></div>
+<div class="wrap"><aside class="side"><h4>On this page</h4><div class="toc"></div><div class="lessons"><h4>MongoDB lessons</h4><a class="" href="../mongodb/m1-basics.html">🧭 1. NoSQL and MongoDB basics</a><a class="" href="../mongodb/m2-crud.html">✏️ 2. CRUD: insert, find, update, delete</a><a class="" href="../mongodb/m3-schema.html">🧩 3. Schema design, validation, indexes</a><a class="" href="../mongodb/m4-aggregation.html">🏭 4. Aggregation pipeline</a><a class="" href="../mongodb/m5-python-jupyter.html">🐍 5. Python, PyMongo, Jupyter widgets</a><a class="cur" href="../mongodb/m6-practical.html">🎯 6. Practical questions (Solved)</a><a class="" href="../mongodb/m7-viva.html">🗣️ 7. Viva questions</a></div></aside><main><div class="hero reveal"><span class="tag">MongoDB · Practical Pack (Lessons 6, 8 & 9 combined)</span><h1>All MongoDB practical questions — interactive &amp; reveal-on-press</h1><p class="lead">Everything practical in one place: <b>$jsonSchema validators</b> (<code>patients</code> &amp; <code>bookings</code>), the <b>8-task restaurant dashboard</b>, <b>BSON types</b>, <b>Embed vs Reference case studies</b>, <b>AI &amp; query optimization</b>, <b>production habits</b>, and <b>Node.js CRUD</b>. Try each interactive lab first, then press <b>Reveal solution</b>.</p></div><section class="block reveal"><h2 id="nav-map">🗺️ What is inside this page</h2><div class="grid"><div class="card"><div class="em">🏥</div><h3>Q1: patients validator</h3><p>Live rule checker + <code>enum</code>, 10-digit regex, embedded doc, non-empty array.</p></div><div class="card"><div class="em">🏨</div><h3>Q2: bookings validator</h3><p>Live rule checker for Neha B201 + <code>int ≥ 1</code>, <code>rate &gt; 0</code>, bill aggregation.</p></div><div class="card"><div class="em">🍽️</div><h3>Q3: 8-task Dashboard</h3><p>Live pipeline player + revealable solutions, short paper version &amp; follow-ups.</p></div><div class="card"><div class="em">🤖</div><h3>ML: Linear Reg & Tree</h3><p>Beginner-friendly <code>pandas</code> + <code>LinearRegression</code> &amp; <code>DecisionTreeClassifier</code> labs!</p></div><div class="card"><div class="em">🔗</div><h3>Joins: $lookup + $unwind</h3><p>2- &amp; 3-collection joins, <code>$addToSet</code>/<code>$size</code>, post-<code>$group</code> <code>$match</code>, compound index.</p></div><div class="card"><div class="em">🔤</div><h3>Extras: BSON, Design, AI</h3><p>BSON type inspector, Embed↔Reference toggle, COLLSCAN vs IXSCAN race, Mongoose CRUD.</p></div></div></section><section class="block reveal"><h2 id="patients">🏥 Q1. Patients collection — $jsonSchema validator</h2><div class="callout paper"><div class="ic">📝</div><div><b class="t">Question (clean exam format)</b><p>Create a MongoDB collection named <code>patients</code> with a <code>$jsonSchema</code> validator such that:</p>
+<ol>
+  <li><code>name</code> and <code>contact</code> are <b>required</b>.</li>
+  <li><code>blood_group</code> must be one of <code>"A+"</code>, <code>"B+"</code>, <code>"O+"</code>, or <code>"AB+"</code>.</li>
+  <li><code>contact</code> must be an <b>embedded document</b> containing required fields:
+    <ul>
+      <li><code>city</code> — a string</li>
+      <li><code>phone</code> — a string made of <b>exactly 10 digits</b></li>
+    </ul>
+  </li>
+  <li><code>visits</code> must be a <b>non-empty array</b> of embedded documents, each having a string <code>doctor</code> field.</li>
+</ol>
+<p class="mini"><i>(Prompt typo note: <code>bloo_group</code> → <code>blood_group</code>; enum values kept uppercase.)</i></p></div></div><div class="lab val-lab" data-schema="patients"><div class="lh"><span>🧪 Interactive Validator Lab — patients</span><small>Click a document to watch each rule check live ✓ / ✗</small></div><div class="lb"><div class="preset-row"></div><div class="val-grid"><pre class="val-doc"></pre><div class="val-rules"></div></div><div class="val-verdict"></div></div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal full solution (mongosh + PyMongo + tests)" data-open-label="Hide patients solution"><span class="rv-t">Press to reveal full solution (mongosh + PyMongo + tests)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="mongosh"><pre class="code" data-lang="js">db.createCollection(&quot;patients&quot;, {
+  validator: {
+    $jsonSchema: {
+      bsonType: &quot;object&quot;,
+      title: &quot;Patient Document Validation&quot;,
+      required: [&quot;name&quot;, &quot;contact&quot;],
+      properties: {
+        name: {
+          bsonType: &quot;string&quot;,
+          description: &quot;name must be a string and is required&quot;
+        },
+        blood_group: {
+          enum: [&quot;A+&quot;, &quot;B+&quot;, &quot;O+&quot;, &quot;AB+&quot;],
+          description: &quot;blood_group must be one of A+, B+, O+, AB+&quot;
+        },
+        contact: {
+          bsonType: &quot;object&quot;,
+          required: [&quot;city&quot;, &quot;phone&quot;],
+          properties: {
+            city: {
+              bsonType: &quot;string&quot;,
+              description: &quot;city must be a string and is required&quot;
+            },
+            phone: {
+              bsonType: &quot;string&quot;,
+              pattern: &quot;^[0-9]{10}$&quot;,
+              description: &quot;phone must be exactly 10 digits&quot;
+            }
+          }
+        },
+        visits: {
+          bsonType: &quot;array&quot;,
+          minItems: 1,
+          items: {
+            bsonType: &quot;object&quot;,
+            required: [&quot;doctor&quot;],
+            properties: {
+              doctor: {
+                bsonType: &quot;string&quot;,
+                description: &quot;doctor must be a string&quot;
+              }
+            }
+          },
+          description: &quot;visits must be a non-empty array of visit objects&quot;
+        }
+      }
+    }
+  }
+});</pre></div><div class="tab-pane" data-title="Valid &amp; invalid inserts"><pre class="code" data-lang="js">// ✅ VALID
+db.patients.insertOne({
+  name: &quot;Riya Sharma&quot;,
+  blood_group: &quot;O+&quot;,
+  contact: { city: &quot;Jaipur&quot;, phone: &quot;9876543210&quot; },
+  visits: [{ doctor: &quot;Dr. Mehta&quot;, date: &quot;2026-12-10&quot; }]
+});
+
+// ❌ FAILS: 9-digit phone
+db.patients.insertOne({ name: &quot;Amit&quot;, blood_group: &quot;A+&quot;, contact: { city: &quot;Delhi&quot;, phone: &quot;987654321&quot; } });
+
+// ❌ FAILS: lowercase &quot;b+&quot; (enum is case-sensitive!)
+db.patients.insertOne({ name: &quot;Amit&quot;, blood_group: &quot;b+&quot;, contact: { city: &quot;Delhi&quot;, phone: &quot;9876543210&quot; } });
+
+// ❌ FAILS: empty visits array (minItems: 1)
+db.patients.insertOne({ name: &quot;Amit&quot;, contact: { city: &quot;Delhi&quot;, phone: &quot;9876543210&quot; }, visits: [] });</pre></div><div class="tab-pane" data-title="PyMongo"><pre class="code" data-lang="python">db.create_collection(&quot;patients&quot;, validator={
+    &quot;$jsonSchema&quot;: {
+        &quot;bsonType&quot;: &quot;object&quot;,
+        &quot;required&quot;: [&quot;name&quot;, &quot;contact&quot;],
+        &quot;properties&quot;: {
+            &quot;name&quot;: {&quot;bsonType&quot;: &quot;string&quot;},
+            &quot;blood_group&quot;: {&quot;enum&quot;: [&quot;A+&quot;, &quot;B+&quot;, &quot;O+&quot;, &quot;AB+&quot;]},
+            &quot;contact&quot;: {
+                &quot;bsonType&quot;: &quot;object&quot;,
+                &quot;required&quot;: [&quot;city&quot;, &quot;phone&quot;],
+                &quot;properties&quot;: {
+                    &quot;city&quot;: {&quot;bsonType&quot;: &quot;string&quot;},
+                    &quot;phone&quot;: {&quot;bsonType&quot;: &quot;string&quot;, &quot;pattern&quot;: r&quot;^[0-9]{10}$&quot;},
+                },
+            },
+            &quot;visits&quot;: {
+                &quot;bsonType&quot;: &quot;array&quot;,
+                &quot;minItems&quot;: 1,
+                &quot;items&quot;: {
+                    &quot;bsonType&quot;: &quot;object&quot;,
+                    &quot;required&quot;: [&quot;doctor&quot;],
+                    &quot;properties&quot;: {&quot;doctor&quot;: {&quot;bsonType&quot;: &quot;string&quot;}},
+                },
+            },
+        },
+    }
+})</pre></div></div><div class="callout warn"><div class="ic">⚠️</div><div><b class="t">3 exam traps</b><p><b>1. Phone is a string</b> so regex <code>^[0-9]{10}$</code> works (and leading zeros aren't lost).<br><b>2. <code>enum</code> is case-sensitive:</b> <code>"b+"</code> ≠ <code>"B+"</code>.<br><b>3. Optional vs required <code>visits</code>:</b> omitting <code>visits</code> passes unless you add <code>"visits"</code> to top-level <code>required</code>.</p></div></div></div></div></section><section class="block reveal"><h2 id="bookings">🏨 Q2. Hotel bookings collection — $jsonSchema validator</h2><div class="callout paper"><div class="ic">📝</div><div><b class="t">Question (clean exam format)</b><p>Sample document:</p>
+<pre class="code" data-lang="json">{
+  "booking_id": "B201",
+  "status": "Confirmed",
+  "guest": { "name": "Neha", "email": "neha@gmail.com" },
+  "rooms": [
+    { "type": "Deluxe", "nights": 2, "rate": 4000 },
+    { "type": "Standard", "nights": 3, "rate": 2500 }
+  ]
+}</pre>
+<p><b>(a)</b> Create the <code>bookings</code> collection with a <code>$jsonSchema</code> validator such that: <code>booking_id</code>, <code>guest</code>, and <code>rooms</code> are <b>required</b>; <code>status</code> is one of <code>"Pending"</code>, <code>"Confirmed"</code>, <code>"Cancelled"</code>; <code>guest</code> is an embedded doc with required string <code>name</code> &amp; <code>email</code>; <code>rooms</code> is a non-empty array of embedded docs each having string <code>type</code>, integer <code>nights ≥ 1</code>, and number <code>rate &gt; 0</code>.</p></div></div><div class="lab val-lab" data-schema="bookings"><div class="lh"><span>🧪 Interactive Validator Lab — bookings</span><small>Test B201 Neha vs bad nights, rate=0, empty rooms, bad status</small></div><div class="lb"><div class="preset-row"></div><div class="val-grid"><pre class="val-doc"></pre><div class="val-rules"></div></div><div class="val-verdict"></div></div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal full solution (mongosh + bill aggregation + viva notes)" data-open-label="Hide bookings solution"><span class="rv-t">Press to reveal full solution (mongosh + bill aggregation + viva notes)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="mongosh"><pre class="code" data-lang="js">db.createCollection(&quot;bookings&quot;, {
+  validator: {
+    $jsonSchema: {
+      bsonType: &quot;object&quot;,
+      title: &quot;Booking Document Validation&quot;,
+      required: [&quot;booking_id&quot;, &quot;guest&quot;, &quot;rooms&quot;],
+      properties: {
+        booking_id: { bsonType: &quot;string&quot; },
+        status: { enum: [&quot;Pending&quot;, &quot;Confirmed&quot;, &quot;Cancelled&quot;] },
+        guest: {
+          bsonType: &quot;object&quot;,
+          required: [&quot;name&quot;, &quot;email&quot;],
+          properties: {
+            name: { bsonType: &quot;string&quot; },
+            email: { bsonType: &quot;string&quot; }
+          }
+        },
+        rooms: {
+          bsonType: &quot;array&quot;,
+          minItems: 1,
+          items: {
+            bsonType: &quot;object&quot;,
+            required: [&quot;type&quot;, &quot;nights&quot;, &quot;rate&quot;],
+            properties: {
+              type: { bsonType: &quot;string&quot; },
+              nights: { bsonType: &quot;int&quot;, minimum: 1 },
+              rate: {
+                bsonType: &quot;number&quot;,
+                minimum: 0,
+                exclusiveMinimum: true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+});</pre></div><div class="tab-pane" data-title="Valid &amp; invalid inserts"><pre class="code" data-lang="js">// ✅ VALID (B201 Neha) — Int32() guarantees BSON int in mongosh
+db.bookings.insertOne({
+  booking_id: &quot;B201&quot;,
+  status: &quot;Confirmed&quot;,
+  guest: { name: &quot;Neha&quot;, email: &quot;neha@gmail.com&quot; },
+  rooms: [
+    { type: &quot;Deluxe&quot;, nights: Int32(2), rate: 4000 },
+    { type: &quot;Standard&quot;, nights: Int32(3), rate: 2500 }
+  ]
+});
+
+// ❌ FAILS: nights is 0 (minimum: 1)
+db.bookings.insertOne({ booking_id: &quot;B202&quot;, guest: { name: &quot;Raj&quot;, email: &quot;raj@gmail.com&quot; }, rooms: [{ type: &quot;Deluxe&quot;, nights: Int32(0), rate: 4000 }] });
+
+// ❌ FAILS: rate is 0 (exclusiveMinimum: true means strictly &gt; 0)
+db.bookings.insertOne({ booking_id: &quot;B203&quot;, guest: { name: &quot;Raj&quot;, email: &quot;raj@gmail.com&quot; }, rooms: [{ type: &quot;Deluxe&quot;, nights: Int32(1), rate: 0 }] });
+
+// ❌ FAILS: rooms is empty (minItems: 1)
+db.bookings.insertOne({ booking_id: &quot;B204&quot;, guest: { name: &quot;Raj&quot;, email: &quot;raj@gmail.com&quot; }, rooms: [] });</pre></div><div class="tab-pane" data-title="Bonus: total bill aggregation"><pre class="code" data-lang="js">db.bookings.aggregate([
+  { $unwind: &quot;$rooms&quot; },
+  {
+    $group: {
+      _id: &quot;$booking_id&quot;,
+      guest: { $first: &quot;$guest.name&quot; },
+      total_bill: { $sum: { $multiply: [&quot;$rooms.nights&quot;, &quot;$rooms.rate&quot;] } }
+    }
+  }
+]);
+// B201 (Neha): 2*4000 + 3*2500 = 8000 + 7500 = 15500</pre></div></div><div class="callout tip"><div class="ic">🎯</div><div><b class="t">Viva gold</b><p><b>1. <code>exclusiveMinimum: true</code>:</b> MongoDB uses JSON Schema Draft-04, so it pairs a boolean with <code>minimum: 0</code> to reject <code>0</code>.<br><b>2. <code>"int"</code> vs <code>"number"</code>:</b> <code>"int"</code> = 32-bit integer only (use <code>Int32(2)</code> in <code>mongosh</code>); <code>"number"</code> allows int, double, long, and decimal.</p></div></div></div></div></section><section class="block reveal"><h2 id="dashboard">🍽️ Q3. The 8-task Restaurant Dashboard (Jupyter + PyMongo)</h2><div class="two"><div><img class="qimg" src="../assets/exam_question.png" alt="The practical question: 8 tasks for the customer restaurant orders dashboard"></div><div>
+<p>Build a Jupyter dashboard over 40 restaurant orders. Fields: <code>order_id, customer, restaurant, city, food_item, quantity, amount, status, order_date</code>.</p>
+<ol><li>Top 3 restaurants by revenue</li><li>Minimum order amount filter (slider)</li><li>Most popular food item</li><li>Percentage of cancelled orders</li><li>City-wise sales bar chart</li><li>Customer-wise order history (dropdown)</li><li>Button to export filtered orders to CSV</li><li>Form to add a new order</li></ol></div></div><div class="pp"><div class="hd">🏭 Watch the data move — live Pipeline Player <select></select></div><div class="stages"></div><div class="body"></div><div class="hd" style="background:var(--sb-ctl-bg);color:var(--ink)"><button class="btn small ghost prev">◀ Prev</button><button class="btn small next">Next stage ▶</button><button class="btn small ghost restart">Restart</button><span class="mini">Runs on the real 40 orders inside this page!</span></div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Step 0 — Connect &amp; load data (click to reveal)" data-open-label="Step 0 — Connect &amp; load data"><span class="rv-t">Step 0 — Connect &amp; load data (click to reveal)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><pre class="code" data-lang="python">from pymongo import MongoClient
+import pandas as pd
+import matplotlib.pyplot as plt
+import ipywidgets as widgets
+from IPython.display import display, clear_output
+
+client = MongoClient(&quot;mongodb://localhost:27017/&quot;)   # 27017 is MongoDB&#x27;s normal door number
+db = client[&quot;restaurant_db&quot;]                         # the database
+orders = db[&quot;orders&quot;]                                # the collection (like a table)
+
+print(&quot;Total orders:&quot;, orders.count_documents({}))
+print(orders.find_one({}, {&quot;_id&quot;: 0}))               # peek at one document</pre><div class="out">Total orders: 40
+{&#x27;order_id&#x27;: 1, &#x27;customer&#x27;: &#x27;Aman&#x27;, &#x27;restaurant&#x27;: &#x27;Pizza Palace&#x27;, &#x27;city&#x27;: &#x27;Mumbai&#x27;, &#x27;food_item&#x27;: &#x27;Margherita Pizza&#x27;, &#x27;quantity&#x27;: 4, &#x27;amount&#x27;: 1400, &#x27;status&#x27;: &#x27;Cancelled&#x27;, &#x27;order_date&#x27;: &#x27;2026-03-04&#x27;}</div></div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Task 1 — Top 3 restaurants by revenue  (click to reveal answer)" data-open-label="Task 1 — Top 3 restaurants by revenue"><span class="rv-t">Task 1 — Top 3 restaurants by revenue  (click to reveal answer)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="callout simple"><div class="ic">💡</div><div><b class="t">Idea in plain words</b><p>Remove cancelled orders first, group by restaurant summing <code>amount</code>, sort descending, limit 3.</p></div></div><pre class="code" data-lang="python">def top_restaurants(n=3):
+    pipeline = [
+        {&quot;$match&quot;: {&quot;status&quot;: {&quot;$ne&quot;: &quot;Cancelled&quot;}}},                  # 1. drop cancelled orders
+        {&quot;$group&quot;: {&quot;_id&quot;: &quot;$restaurant&quot;,                              # 2. one group per restaurant
+                    &quot;revenue&quot;: {&quot;$sum&quot;: &quot;$amount&quot;}}},                  #    add up the amounts
+        {&quot;$sort&quot;: {&quot;revenue&quot;: -1}},                                    # 3. biggest first
+        {&quot;$limit&quot;: n},                                                 # 4. keep only the top n
+    ]
+    df = pd.DataFrame(list(orders.aggregate(pipeline)))
+    return df.rename(columns={&quot;_id&quot;: &quot;restaurant&quot;})
+
+top_restaurants()</pre><div class="out">        restaurant  revenue
+0     Spice Garden     3920
+1    Biryani House     3900
+2  Tandoori Nights     2850</div><div class="callout paper"><div class="ic">🗣️</div><div><b class="t">Viva line</b><p>'$match removes cancelled orders so later stages do less work; $group sums revenue; $sort -1 sorts high→low; $limit keeps top 3.'</p></div></div></div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Task 2 — Minimum order amount filter  (click to reveal answer)" data-open-label="Task 2 — Minimum order amount filter"><span class="rv-t">Task 2 — Minimum order amount filter  (click to reveal answer)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="callout simple"><div class="ic">💡</div><div><b class="t">Idea in plain words</b><p><code>find({'amount': {'$gte': n}})</code> controlled by a slider; save in <code>filtered_df</code> so Task 7 reuses it.</p></div></div><pre class="code" data-lang="python">filtered_df = pd.DataFrame()          # the export button (Task 7) will save this
+
+def apply_filter(min_amount):
+    global filtered_df
+    rows = list(orders.find({&quot;amount&quot;: {&quot;$gte&quot;: min_amount}}, {&quot;_id&quot;: 0}))
+    filtered_df = pd.DataFrame(rows)
+    print(len(filtered_df), &quot;orders with amount &gt;=&quot;, min_amount)
+    display(filtered_df)
+
+amount_slider = widgets.IntSlider(value=0, min=0, max=1500, step=50, description=&quot;Min amount&quot;)
+widgets.interact(apply_filter, min_amount=amount_slider)</pre><div class="out">13 orders with amount &gt;= 600
+   order_id customer     restaurant       city         food_item  quantity  amount     status  order_date
+0         1     Aman   Pizza Palace     Mumbai  Margherita Pizza         4    1400  Cancelled  2026-03-04
+1         5    Vikas  Biryani House  Hyderabad   Chicken Biryani         3     840  Cancelled  2026-01-19
+2         8    Pooja  Biryani House  Hyderabad       Veg Biryani         3     660  Delivered  2026-02-12
+3         9     Neha   Pizza Palace     Mumbai  Margherita Pizza         2     700  Cancelled  2026-02-17
+...</div><div class="callout paper"><div class="ic">🗣️</div><div><b class="t">Viva line</b><p>'$gte means greater than or equal. Storing filtered_df globally lets the export button reuse it.'</p></div></div></div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Task 3 — Most popular food item  (click to reveal answer)" data-open-label="Task 3 — Most popular food item"><span class="rv-t">Task 3 — Most popular food item  (click to reveal answer)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="callout simple"><div class="ic">💡</div><div><b class="t">Idea in plain words</b><p>Sum <code>quantity</code> per food item, sort descending, take top 1.</p></div></div><pre class="code" data-lang="python">def most_popular_food():
+    pipeline = [
+        {&quot;$group&quot;: {&quot;_id&quot;: &quot;$food_item&quot;, &quot;total_qty&quot;: {&quot;$sum&quot;: &quot;$quantity&quot;}}},
+        {&quot;$sort&quot;: {&quot;total_qty&quot;: -1}},
+        {&quot;$limit&quot;: 1},
+    ]
+    return list(orders.aggregate(pipeline))[0]
+
+best = most_popular_food()
+print(&quot;Most popular:&quot;, best[&quot;_id&quot;], &quot;-&quot;, best[&quot;total_qty&quot;], &quot;plates&quot;)</pre><div class="out">Most popular: Veg Biryani - 17 plates</div><div class="callout paper"><div class="ic">🗣️</div><div><b class="t">Viva line</b><p>'I grouped by food_item and summed quantity. If popular meant most orders, I would use $sum: 1.'</p></div></div></div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Task 4 — Percentage of cancelled orders  (click to reveal answer)" data-open-label="Task 4 — Percentage of cancelled orders"><span class="rv-t">Task 4 — Percentage of cancelled orders  (click to reveal answer)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="callout simple"><div class="ic">💡</div><div><b class="t">Idea in plain words</b><p><code>cancelled / total * 100</code> using two <code>count_documents</code> calls.</p></div></div><pre class="code" data-lang="python">def cancelled_percentage():
+    total = orders.count_documents({})
+    cancelled = orders.count_documents({&quot;status&quot;: &quot;Cancelled&quot;})
+    return cancelled / total * 100
+
+print(f&quot;Cancelled orders: {cancelled_percentage():.1f}%&quot;)</pre><div class="out">Cancelled orders: 22.5%</div><div class="callout paper"><div class="ic">🗣️</div><div><b class="t">Viva line</b><p>'Two count_documents calls: cancelled count divided by total count times 100.'</p></div></div></div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Task 5 — City-wise sales chart  (click to reveal answer)" data-open-label="Task 5 — City-wise sales chart"><span class="rv-t">Task 5 — City-wise sales chart  (click to reveal answer)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="callout simple"><div class="ic">💡</div><div><b class="t">Idea in plain words</b><p>Group delivered orders by city, plot with <code>plt.bar</code>.</p></div></div><pre class="code" data-lang="python">def city_sales():
+    pipeline = [
+        {&quot;$match&quot;: {&quot;status&quot;: {&quot;$ne&quot;: &quot;Cancelled&quot;}}},
+        {&quot;$group&quot;: {&quot;_id&quot;: &quot;$city&quot;, &quot;sales&quot;: {&quot;$sum&quot;: &quot;$amount&quot;}}},
+        {&quot;$sort&quot;: {&quot;sales&quot;: -1}},
+    ]
+    df = pd.DataFrame(list(orders.aggregate(pipeline)))
+    return df.rename(columns={&quot;_id&quot;: &quot;city&quot;})
+
+def draw_city_chart():
+    df = city_sales()
+    plt.figure(figsize=(6, 3.5))
+    plt.bar(df[&quot;city&quot;], df[&quot;sales&quot;], color=&quot;seagreen&quot;)
+    plt.title(&quot;City-wise sales&quot;)
+    plt.xlabel(&quot;City&quot;)
+    plt.ylabel(&quot;Sales (Rs)&quot;)
+    plt.show()
+
+draw_city_chart()</pre><div class="out">        city  sales
+0      Delhi   5660
+1  Hyderabad   3900
+2     Mumbai   3620
+3  Bengaluru    540
+(plus a bar chart: Delhi is the tallest bar)</div><div class="callout paper"><div class="ic">🗣️</div><div><b class="t">Viva line</b><p>'Aggregation returns one total per city; matplotlib draws the bar chart.'</p></div></div></div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Task 6 — Customer-wise order history  (click to reveal answer)" data-open-label="Task 6 — Customer-wise order history"><span class="rv-t">Task 6 — Customer-wise order history  (click to reveal answer)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="callout simple"><div class="ic">💡</div><div><b class="t">Idea in plain words</b><p>Dropdown filled by <code>distinct('customer')</code>; query matching orders newest first.</p></div></div><pre class="code" data-lang="python">def show_history(customer):
+    rows = list(orders.find({&quot;customer&quot;: customer}, {&quot;_id&quot;: 0}).sort(&quot;order_date&quot;, -1))
+    display(pd.DataFrame(rows))
+
+customer_menu = widgets.Dropdown(options=sorted(orders.distinct(&quot;customer&quot;)), description=&quot;Customer&quot;)
+widgets.interact(show_history, customer=customer_menu)</pre><div class="out">   order_id    restaurant         food_item  amount     status  order_date
+0         1  Pizza Palace  Margherita Pizza    1400  Cancelled  2026-03-04
+1         7  Pizza Palace  Margherita Pizza     350  Delivered  2026-02-22
+2        14   Dosa Corner     Filter Coffee      50  Delivered  2026-02-21
+...</div><div class="callout paper"><div class="ic">🗣️</div><div><b class="t">Viva line</b><p>'distinct() populates unique names; find() sorted by order_date descending displays history.'</p></div></div></div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Task 7 — Export filtered orders to CSV  (click to reveal answer)" data-open-label="Task 7 — Export filtered orders to CSV"><span class="rv-t">Task 7 — Export filtered orders to CSV  (click to reveal answer)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="callout simple"><div class="ic">💡</div><div><b class="t">Idea in plain words</b><p>Button calls <code>filtered_df.to_csv(..., index=False)</code>.</p></div></div><pre class="code" data-lang="python">export_btn = widgets.Button(description=&quot;Export to CSV&quot;, button_style=&quot;info&quot;)
+export_msg = widgets.Output()
+
+def export_csv(_button):
+    with export_msg:
+        clear_output()
+        if filtered_df.empty:
+            print(&quot;Nothing to export. Use the filter in Task 2 first.&quot;)
+        else:
+            filtered_df.to_csv(&quot;filtered_orders.csv&quot;, index=False)
+            print(&quot;Saved&quot;, len(filtered_df), &quot;orders to filtered_orders.csv&quot;)
+
+export_btn.on_click(export_csv)
+display(export_btn, export_msg)</pre><div class="out">Saved 13 orders to filtered_orders.csv</div><div class="callout paper"><div class="ic">🗣️</div><div><b class="t">Viva line</b><p>'on_click triggers the handler; index=False omits pandas row numbers.'</p></div></div></div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Task 8 — Add a new order with a form  (click to reveal answer)" data-open-label="Task 8 — Add a new order with a form"><span class="rv-t">Task 8 — Add a new order with a form  (click to reveal answer)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="callout simple"><div class="ic">💡</div><div><b class="t">Idea in plain words</b><p>Widgets read <code>.value</code>, compute next <code>order_id</code>, and call <code>insert_one</code>.</p></div></div><pre class="code" data-lang="python">f_customer = widgets.Text(description=&quot;Customer&quot;)
+f_restaurant = widgets.Dropdown(options=sorted(orders.distinct(&quot;restaurant&quot;)), description=&quot;Restaurant&quot;)
+f_food = widgets.Text(description=&quot;Food item&quot;)
+f_qty = widgets.IntText(value=1, description=&quot;Quantity&quot;)
+f_amount = widgets.IntText(value=0, description=&quot;Amount&quot;)
+f_status = widgets.Dropdown(options=[&quot;Delivered&quot;, &quot;Cancelled&quot;], description=&quot;Status&quot;)
+add_btn = widgets.Button(description=&quot;Add order&quot;, button_style=&quot;success&quot;)
+add_msg = widgets.Output()
+
+def add_order(_button):
+    with add_msg:
+        clear_output()
+        if not f_customer.value.strip() or not f_food.value.strip():
+            print(&quot;Please fill in the customer and the food item.&quot;)
+            return
+        last = orders.find_one(sort=[(&quot;order_id&quot;, -1)])                 # biggest order_id so far
+        new_doc = {
+            &quot;order_id&quot;: (last[&quot;order_id&quot;] + 1) if last else 1,
+            &quot;customer&quot;: f_customer.value.strip(),
+            &quot;restaurant&quot;: f_restaurant.value,
+            &quot;city&quot;: orders.find_one({&quot;restaurant&quot;: f_restaurant.value})[&quot;city&quot;],
+            &quot;food_item&quot;: f_food.value.strip(),
+            &quot;quantity&quot;: f_qty.value,
+            &quot;amount&quot;: f_amount.value,
+            &quot;status&quot;: f_status.value,
+            &quot;order_date&quot;: pd.Timestamp.today().strftime(&quot;%Y-%m-%d&quot;),
+        }
+        orders.insert_one(new_doc)
+        print(&quot;Added order&quot;, new_doc[&quot;order_id&quot;], &quot;- total orders now:&quot;, orders.count_documents({}))
+
+add_btn.on_click(add_order)
+display(widgets.VBox([f_customer, f_restaurant, f_food, f_qty, f_amount, f_status, add_btn, add_msg]))</pre><div class="out">Added order 41 - total orders now: 41</div><div class="callout paper"><div class="ic">🗣️</div><div><b class="t">Viva line</b><p>'Reads widget values into a dict, assigns max(order_id)+1, and inserts with insert_one().'</p></div></div></div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="✍️ Short version for paper (~45 lines) + Follow-up variations" data-open-label="Hide short paper version &amp; follow-ups"><span class="rv-t">✍️ Short version for paper (~45 lines) + Follow-up variations</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><pre class="code" data-lang="python" data-label="short paper version"># The SHORT version - about what you can write by hand in the exam. Same 8 tasks.
+from pymongo import MongoClient
+import pandas as pd
+import matplotlib.pyplot as plt
+import ipywidgets as w
+from IPython.display import display, clear_output
+
+orders = MongoClient()[&quot;restaurant_db&quot;][&quot;orders&quot;]
+
+# 1. top 3 restaurants by revenue
+def top3():
+    p = [{&quot;$match&quot;: {&quot;status&quot;: {&quot;$ne&quot;: &quot;Cancelled&quot;}}},
+         {&quot;$group&quot;: {&quot;_id&quot;: &quot;$restaurant&quot;, &quot;revenue&quot;: {&quot;$sum&quot;: &quot;$amount&quot;}}},
+         {&quot;$sort&quot;: {&quot;revenue&quot;: -1}}, {&quot;$limit&quot;: 3}]
+    return pd.DataFrame(orders.aggregate(p))
+display(top3())
+
+# 3. most popular food     4. cancelled %
+p = [{&quot;$group&quot;: {&quot;_id&quot;: &quot;$food_item&quot;, &quot;qty&quot;: {&quot;$sum&quot;: &quot;$quantity&quot;}}}, {&quot;$sort&quot;: {&quot;qty&quot;: -1}}, {&quot;$limit&quot;: 1}]
+print(&quot;Popular:&quot;, list(orders.aggregate(p))[0])
+print(&quot;Cancelled %:&quot;, orders.count_documents({&quot;status&quot;: &quot;Cancelled&quot;}) / orders.count_documents({}) * 100)
+
+# 5. city-wise sales chart
+p = [{&quot;$group&quot;: {&quot;_id&quot;: &quot;$city&quot;, &quot;sales&quot;: {&quot;$sum&quot;: &quot;$amount&quot;}}}]
+d = pd.DataFrame(orders.aggregate(p))
+plt.bar(d[&quot;_id&quot;], d[&quot;sales&quot;]); plt.title(&quot;City-wise sales&quot;); plt.show()
+
+# 2 + 7. min amount filter + CSV button
+df = pd.DataFrame(); out = w.Output(); box = w.IntText(description=&quot;Min amount&quot;)
+def do_filter(b):
+    global df
+    df = pd.DataFrame(orders.find({&quot;amount&quot;: {&quot;$gte&quot;: box.value}}, {&quot;_id&quot;: 0}))
+    with out: clear_output(); display(df)
+def do_export(b): df.to_csv(&quot;filtered.csv&quot;, index=False)
+b1 = w.Button(description=&quot;Filter&quot;); b1.on_click(do_filter)
+b2 = w.Button(description=&quot;Export CSV&quot;); b2.on_click(do_export)
+display(box, b1, b2, out)
+
+# 6. customer history
+menu = w.Dropdown(options=orders.distinct(&quot;customer&quot;))
+def history(c): display(pd.DataFrame(orders.find({&quot;customer&quot;: c}, {&quot;_id&quot;: 0})))
+w.interact(history, c=menu)
+
+# 8. add order form
+name, food, amt = w.Text(description=&quot;Customer&quot;), w.Text(description=&quot;Food&quot;), w.IntText(description=&quot;Amount&quot;)
+def add(b):
+    orders.insert_one({&quot;order_id&quot;: orders.count_documents({}) + 1, &quot;customer&quot;: name.value,
+                       &quot;food_item&quot;: food.value, &quot;amount&quot;: amt.value, &quot;status&quot;: &quot;Delivered&quot;})
+b3 = w.Button(description=&quot;Add order&quot;); b3.on_click(add)
+display(name, food, amt, b3)</pre><h3>Follow-up variations</h3><div class="tabs"><div class="tab-pane" data-title="City revenue"><pre class="code" data-lang="python">def revenue_in_city(orders, city):                       # &quot;Show total revenue of one city&quot;
+    p = [{&quot;$match&quot;: {&quot;city&quot;: city, &quot;status&quot;: &quot;Delivered&quot;}},
+         {&quot;$group&quot;: {&quot;_id&quot;: None, &quot;revenue&quot;: {&quot;$sum&quot;: &quot;$amount&quot;}}}]
+    r = list(orders.aggregate(p))
+    return r[0][&quot;revenue&quot;] if r else 0</pre></div><div class="tab-pane" data-title="Average per customer"><pre class="code" data-lang="python">def average_order_value(orders):                         # &quot;Average order value per customer&quot;
+    p = [{&quot;$match&quot;: {&quot;status&quot;: &quot;Delivered&quot;}},
+         {&quot;$group&quot;: {&quot;_id&quot;: &quot;$customer&quot;, &quot;avg_amount&quot;: {&quot;$avg&quot;: &quot;$amount&quot;}}},
+         {&quot;$sort&quot;: {&quot;avg_amount&quot;: -1}}]
+    return list(orders.aggregate(p))</pre></div><div class="tab-pane" data-title="Orders per month"><pre class="code" data-lang="python">def orders_per_month(orders):                            # &quot;Number of orders in each month&quot;
+    p = [{&quot;$group&quot;: {&quot;_id&quot;: {&quot;$substr&quot;: [&quot;$order_date&quot;, 0, 7]}, &quot;orders&quot;: {&quot;$sum&quot;: 1}}},
+         {&quot;$sort&quot;: {&quot;_id&quot;: 1}}]
+    return list(orders.aggregate(p))</pre></div><div class="tab-pane" data-title="Cancel % per restaurant"><pre class="code" data-lang="python">def cancel_rate_per_restaurant(orders):                  # &quot;Cancelled % of each restaurant&quot;
+    p = [{&quot;$group&quot;: {&quot;_id&quot;: &quot;$restaurant&quot;, &quot;total&quot;: {&quot;$sum&quot;: 1},
+                     &quot;cancelled&quot;: {&quot;$sum&quot;: {&quot;$cond&quot;: [{&quot;$eq&quot;: [&quot;$status&quot;, &quot;Cancelled&quot;]}, 1, 0]}}}}]
+    return {r[&quot;_id&quot;]: round(r[&quot;cancelled&quot;] / r[&quot;total&quot;] * 100, 1) for r in orders.aggregate(p)}</pre></div><div class="tab-pane" data-title="Search food"><pre class="code" data-lang="python">def search_food(orders, text):                           # &quot;Search orders whose food name contains ...&quot;
+    return list(orders.find({&quot;food_item&quot;: {&quot;$regex&quot;: text, &quot;$options&quot;: &quot;i&quot;}}, {&quot;_id&quot;: 0}))</pre></div><div class="tab-pane" data-title="Top customers"><pre class="code" data-lang="python">def top_customers(orders, n=3):                          # &quot;Top 3 customers by money spent&quot;
+    p = [{&quot;$match&quot;: {&quot;status&quot;: &quot;Delivered&quot;}},
+         {&quot;$group&quot;: {&quot;_id&quot;: &quot;$customer&quot;, &quot;spent&quot;: {&quot;$sum&quot;: &quot;$amount&quot;}}},
+         {&quot;$sort&quot;: {&quot;spent&quot;: -1}}, {&quot;$limit&quot;: n}]
+    return list(orders.aggregate(p))</pre></div><div class="tab-pane" data-title="Cancel / delete"><pre class="code" data-lang="python">def cancel_order(orders, order_id):                      # &quot;Cancel an order&quot;
+    return orders.update_one({&quot;order_id&quot;: order_id}, {&quot;$set&quot;: {&quot;status&quot;: &quot;Cancelled&quot;}}).modified_count
+
+def delete_order(orders, order_id):                      # &quot;Delete an order&quot;
+    return orders.delete_one({&quot;order_id&quot;: order_id}).deleted_count</pre></div></div></div></div><div class="exam-timer" data-plan='[{"m":10,"t":"Read + plan","d":"underline nouns, write sample doc","c":"#6366f1"},{"m":10,"t":"Connect + Task 1","d":"imports, connect, top-3 pipeline","c":"#0a8f4e"},{"m":30,"t":"Tasks 2–6","d":"filter, popular, cancelled %, chart, history","c":"#0ea5e9"},{"m":15,"t":"Tasks 7–8","d":"export button, new-order form","c":"#f59e0b"},{"m":10,"t":"Dry run","d":"trace 3 rows; check brackets & names","c":"#ef4444"},{"m":15,"t":"Viva notes","d":"one-line reason per step","c":"#8b5cf6"}]'><h3>⏱️ 90-minute exam mock timer</h3><div class="clock">1:30:00</div><div class="timeline"></div><p class="now mini"></p><p><button class="btn start">▶ Start</button> <button class="btn ghost reset">Reset</button></p></div></section><section class="block reveal"><h2 id="ml-pandas">🤖 PyMongo + pandas + Machine Learning (from zero, beginner-friendly)</h2><p><b>New to ML? Relax — every exam ML question follows the exact same 5-line flow:</b> fetch MongoDB data into a <code>pandas</code> DataFrame → pick input columns <b>X</b> and answer column <b>y</b> → split train/test → call <code>.fit()</code> → call <code>.predict()</code> &amp; score it!</p><table class="t"><tr><th>Type</th><th>Predicts</th><th>Model</th><th>How you score it</th><th>Original example below</th></tr><tr><td><b>Regression</b></td><td>A <b>number</b> (rent, price, marks)</td><td><code>LinearRegression()</code></td><td><b>MSE</b> (<code>mean_squared_error</code> — lower is better)</td><td>Apartment area &amp; floor → Monthly rent (₹k)</td></tr><tr><td><b>Classification</b></td><td>A <b>label / 0 or 1</b> (Pass/Fail, Yes/No)</td><td><code>DecisionTreeClassifier(max_depth=3)</code></td><td><b>Accuracy</b> (<code>accuracy_score</code> — higher is better)</td><td>Study hours &amp; attendance % → Pass (1) / Fail (0)</td></tr></table><h3>1. Linear Regression — interactive line-fitting playground</h3>
+<p>Think of Linear Regression as drawing the <b>best straight line</b> through past dots so you can guess a new dot's value. The red dashed lines are <b>errors</b>. <b>MSE</b> is the average of those errors squared — smaller MSE = better line!</p>
+<div class="lab lr-lab">
+  <div class="lh"><span>📈 Fit the line: Apartment Area → Monthly Rent (₹k)</span><button type="button" class="btn small lr-auto">⚡ Auto-Fit Best Line</button></div>
+  <div class="lb">
+    <div class="ml-grid">
+      <svg class="lr-svg" viewBox="0 0 420 250" aria-label="Interactive linear regression scatter plot"></svg>
+      <div class="lr-ctrl">
+        <label>Slope (₹k per 100 sq ft): <b class="lr-m-v"></b><input type="range" class="lr-m" min="5" max="45" value="18"></label>
+        <label>Intercept (base rent ₹k): <b class="lr-b-v"></b><input type="range" class="lr-b" min="-5" max="20" step="0.5" value="8"></label>
+        <label>Predict new apartment (sq ft): <b class="lr-x-v"></b><input type="range" class="lr-x" min="400" max="1500" step="50" value="1000"></label>
+        <div class="ml-stats">
+          <div class="ml-stat"><small>Mean Squared Error (lower = better)</small><b class="lr-mse">0.00</b></div>
+          <div class="ml-stat"><small>Predicted Rent</small><b class="lr-pred">₹0k</b></div>
+        </div>
+        <p class="mini" style="margin-top:8px">Drag sliders to try reducing the red error lines — then click <b>Auto-Fit Best Line</b> to see what <code>model.fit()</code> computes automatically!</p>
+      </div>
+    </div>
+  </div>
+</div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal Universal 5-Step Linear Regression code (PyMongo + pandas + sklearn)" data-open-label="Hide Linear Regression code"><span class="rv-t">Press to reveal Universal 5-Step Linear Regression code (PyMongo + pandas + sklearn)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><pre class="code" data-lang="python" data-label="Original practice example: Apartments (area_sqft, floor → rent_k)"># pip install pymongo pandas scikit-learn
+from pymongo import MongoClient
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+
+# 1. Connect to MongoDB &amp; load into pandas DataFrame (EXCLUDE _id!)
+client = MongoClient(&quot;mongodb://localhost:27017/&quot;)
+col = client[&quot;housing_db&quot;][&quot;apartments&quot;]
+docs = list(col.find({}, {&quot;_id&quot;: 0}))
+df = pd.DataFrame(docs)
+
+# 2. Pick features X (DOUBLE brackets = 2D table) &amp; target y (SINGLE bracket = 1D)
+X = df[[&quot;area_sqft&quot;, &quot;floor&quot;]]
+y = df[&quot;rent_k&quot;]
+
+# 3. Split into training set (learn) &amp; test set (exam check)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42
+)
+
+# 4. Create &amp; train the model
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# 5. Predict a new apartment + evaluate with MSE
+new_flat = pd.DataFrame([{&quot;area_sqft&quot;: 1000, &quot;floor&quot;: 3}])
+pred_rent = model.predict(new_flat)[0]
+print(f&quot;Predicted rent: Rs {pred_rent:.2f}k&quot;)
+
+y_pred = model.predict(X_test)
+mse = mean_squared_error(y_test, y_pred)
+print(f&quot;Mean Squared Error (MSE): {mse:.2f}&quot;)</pre><div class="callout warn"><div class="ic">⚠️</div><div><b class="t">4 classic ML + pandas exam traps</b><p><b>1. Always exclude <code>_id</code>:</b> <code>col.find({}, {"_id": 0})</code> so ObjectId doesn't confuse pandas/sklearn.<br><b>2. Double brackets for <code>X</code>:</b> <code>df[["col1", "col2"]]</code> (2D table); single bracket for <code>y</code>: <code>df["target"]</code> (1D column).<br><b>3. Pass a DataFrame to <code>predict()</code></b> with the exact same column names used in <code>X</code> (avoids sklearn warnings!).<br><b>4. <code>test_size=0.3</code></b> means 70% train / 30% test; <code>test_size=0.25</code> means 75% train / 25% test.</p></div></div></div></div><h3>2. Decision Tree Classifier — interactive yes/no flowchart</h3>
+<p>A Decision Tree is literally a <b>flowchart of yes/no questions</b>. <code>max_depth=3</code> limits how many levels deep the tree can ask questions (prevents memorizing noise / overfitting).</p>
+<div class="lab dt-lab">
+  <div class="lh"><span>🌳 Test the tree: Study Hours + Attendance % → Pass (1) / Fail (0)</span><small>Watch the path highlight live!</small></div>
+  <div class="lb">
+    <div class="ml-grid">
+      <svg class="dt-svg" viewBox="0 0 430 225" aria-label="Interactive decision tree flowchart">
+        <path class="dt-edge" data-dt="e-a-yes" d="M215,46 L110,96"/>
+        <path class="dt-edge" data-dt="e-a-no" d="M215,46 L320,96"/>
+        <path class="dt-edge" data-dt="e-h1-yes" d="M110,132 L58,176"/>
+        <path class="dt-edge" data-dt="e-h1-no" d="M110,132 L162,176"/>
+        <path class="dt-edge" data-dt="e-h2-yes" d="M320,132 L268,176"/>
+        <path class="dt-edge" data-dt="e-h2-no" d="M320,132 L372,176"/>
+
+        <text class="dt-elbl" data-dt="e-a-yes" x="142" y="68">YES</text>
+        <text class="dt-elbl" data-dt="e-a-no" x="268" y="68">NO</text>
+        <text class="dt-elbl" data-dt="e-h1-yes" x="62" y="156">YES</text>
+        <text class="dt-elbl" data-dt="e-h1-no" x="140" y="156">NO</text>
+        <text class="dt-elbl" data-dt="e-h2-yes" x="272" y="156">YES</text>
+        <text class="dt-elbl" data-dt="e-h2-no" x="352" y="156">NO</text>
+
+        <g class="dt-node" data-dt="root"><rect x="140" y="12" width="150" height="34" rx="8"/><text x="215" y="34" text-anchor="middle">Attendance ≥ 75%?</text></g>
+        <g class="dt-node" data-dt="n-att-yes"><rect x="45" y="96" width="130" height="36" rx="8"/><text x="110" y="119" text-anchor="middle">Study ≥ 3 hrs?</text></g>
+        <g class="dt-node" data-dt="n-att-no"><rect x="255" y="96" width="130" height="36" rx="8"/><text x="320" y="119" text-anchor="middle">Study ≥ 6 hrs?</text></g>
+        <g class="dt-node leaf-yes" data-dt="l-yes1"><rect x="18" y="176" width="80" height="32" rx="16"/><text x="58" y="196" text-anchor="middle">1 · Pass</text></g>
+        <g class="dt-node leaf-no" data-dt="l-no1"><rect x="122" y="176" width="80" height="32" rx="16"/><text x="162" y="196" text-anchor="middle">0 · Fail</text></g>
+        <g class="dt-node leaf-yes" data-dt="l-yes2"><rect x="228" y="176" width="80" height="32" rx="16"/><text x="268" y="196" text-anchor="middle">1 · Pass</text></g>
+        <g class="dt-node leaf-no" data-dt="l-no2"><rect x="332" y="176" width="80" height="32" rx="16"/><text x="372" y="196" text-anchor="middle">0 · Fail</text></g>
+      </svg>
+      <div class="lr-ctrl">
+        <label>Attendance (%): <b class="dt-a-v"></b>%<input type="range" class="dt-a" min="40" max="100" value="80"></label>
+        <label>Study hours / day: <b class="dt-h-v"></b> hrs<input type="range" class="dt-h" min="1" max="10" value="4"></label>
+        <div class="med-toast dt-res"></div>
+        <p class="mini" style="margin-top:8px">Just like a human asking simple yes/no rules — no complicated math required to understand it!</p>
+      </div>
+    </div>
+  </div>
+</div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal Universal 5-Step Decision Tree Classifier code" data-open-label="Hide Decision Tree code"><span class="rv-t">Press to reveal Universal 5-Step Decision Tree Classifier code</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><pre class="code" data-lang="python" data-label="Original practice example: Students (study_hours, attendance → passed 0/1)">from pymongo import MongoClient
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+
+# 1. Fetch MongoDB docs into pandas (no _id)
+col = MongoClient(&quot;mongodb://localhost:27017/&quot;)[&quot;college_db&quot;][&quot;students&quot;]
+df = pd.DataFrame(list(col.find({}, {&quot;_id&quot;: 0})))
+
+# 2. Features X (2D) and binary target y (0 or 1)
+X = df[[&quot;study_hours&quot;, &quot;attendance&quot;]]
+y = df[&quot;passed&quot;]
+
+# 3. Train/test split (e.g., 75% train, 25% test)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42
+)
+
+# 4. Create &amp; train Decision Tree with max_depth=3
+clf = DecisionTreeClassifier(max_depth=3, random_state=42)
+clf.fit(X_train, y_train)
+
+# 5. Predict one new student + compute accuracy
+new_student = pd.DataFrame([{&quot;study_hours&quot;: 5, &quot;attendance&quot;: 78}])
+pred = clf.predict(new_student)[0]
+print(&quot;Pass (1)&quot; if pred == 1 else &quot;Fail (0)&quot;)
+
+acc = accuracy_score(y_test, clf.predict(X_test))
+print(f&quot;Accuracy: {acc:.2f} ({acc * 100:.1f}%)&quot;)</pre><div class="callout simple"><div class="ic">💡</div><div><b class="t">Notice how 90% of the code is IDENTICAL!</b><p>Only <b>3 words change</b> between Linear Regression and Decision Tree: swap <code>LinearRegression()</code> → <code>DecisionTreeClassifier(max_depth=3)</code>, and swap <code>mean_squared_error</code> → <code>accuracy_score</code>!</p></div></div></div></div></section><section class="block reveal"><h2 id="joins-lookup">🔗 Multi-collection joins ($lookup + $unwind), HAVING &amp; $addToSet</h2><p>When data is split across <b>2 or 3 collections</b> (e.g. <code>cafes</code> + <code>riders</code> + <code>orders</code>), use <code>$lookup</code> (MongoDB's JOIN) followed by <code>$unwind</code>.</p>
+<div class="lab lookup-lab">
+  <div class="lh"><span>🧩 Interactive 5-Step $lookup Pipeline Visualizer</span><small>Original example: cafes + orders</small></div>
+  <div class="lb">
+    <div class="preset-row"></div>
+    <div class="lk-stage mini"></div>
+    <pre class="lk-view"></pre>
+    <p class="mini lk-why" style="margin-top:8px"></p>
+  </div>
+</div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal 2-collection, 3-collection, HAVING, $size &amp; compound index patterns" data-open-label="Hide $lookup &amp; compound index patterns"><span class="rv-t">Press to reveal 2-collection, 3-collection, HAVING, $size &amp; compound index patterns</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="2-collection $lookup"><pre class="code" data-lang="js">// Join orders -&gt; cafes, then find average order amount per cafe name
+db.orders.aggregate([
+  {
+    $lookup: {
+      from: &quot;cafes&quot;,            // target collection name
+      localField: &quot;cafe_id&quot;,    // key in orders
+      foreignField: &quot;cafe_id&quot;,  // matching key in cafes
+      as: &quot;cafe&quot;                // output array field name
+    }
+  },
+  { $unwind: &quot;$cafe&quot; },         // [ { ... } ] -&gt; { ... }
+  {
+    $group: {
+      _id: &quot;$cafe.name&quot;,
+      avg_bill: { $avg: &quot;$amount&quot; },
+      total_orders: { $sum: 1 }
+    }
+  },
+  { $sort: { total_orders: -1 } }
+]);</pre></div><div class="tab-pane" data-title="3-collection $lookup + $addToSet"><pre class="code" data-lang="js">// Chain TWO $lookup + $unwind pairs (orders -&gt; cafes -&gt; riders)
+// Find customers who ordered from MORE THAN 1 distinct cafe
+db.orders.aggregate([
+  { $lookup: { from: &quot;cafes&quot;,  localField: &quot;cafe_id&quot;,  foreignField: &quot;cafe_id&quot;,  as: &quot;cafe&quot; } },
+  { $unwind: &quot;$cafe&quot; },
+  { $lookup: { from: &quot;riders&quot;, localField: &quot;rider_id&quot;, foreignField: &quot;rider_id&quot;, as: &quot;rider&quot; } },
+  { $unwind: &quot;$rider&quot; },
+  {
+    $group: {
+      _id: &quot;$customer_name&quot;,
+      unique_cafes: { $addToSet: &quot;$cafe.name&quot; },   // deduplicates!
+      total_spent: { $sum: &quot;$amount&quot; }
+    }
+  },
+  { $project: { cafe_count: { $size: &quot;$unique_cafes&quot; }, total_spent: 1 } },
+  { $match: { cafe_count: { $gt: 1 } } }           // SQL HAVING!
+]);</pre></div><div class="tab-pane" data-title="Compound index + explain()"><pre class="code" data-lang="js">// 1. Check plan BEFORE index -&gt; look for COLLSCAN
+db.orders.find({ city: &quot;Delhi&quot;, amount: { $gt: 500 } }).explain(&quot;executionStats&quot;);
+
+// 2. Create compound index (equality field first, range field second!)
+db.orders.createIndex({ city: 1, amount: 1 });
+
+// 3. Check plan AFTER index -&gt; look for IXSCAN + lower totalDocsExamined
+db.orders.find({ city: &quot;Delhi&quot;, amount: { $gt: 500 } }).explain(&quot;executionStats&quot;);</pre></div></div></div></div></section><section class="block reveal"><h2 id="bson">🔤 BSON data types — interactive inspector</h2><div class="lab bson-lab"><div class="lh"><span>🔍 Click any field to inspect its real BSON type</span><small>Why BSON beats plain JSON</small></div><div class="lb">
+<div class="bson-chips">
+  <button type="button" class="bson-chip" data-field='_id: ObjectId("65f0...")' data-type="ObjectId" data-why="Unique 12-byte ID created automatically. Even embeds the <b>creation timestamp</b> inside the first 4 bytes!">_id</button>
+  <button type="button" class="bson-chip" data-field='name: "Riya"' data-type="String (UTF-8)" data-why="Text value. Case-sensitive in exact matches and <code>enum</code> rules.">name</button>
+  <button type="button" class="bson-chip" data-field="visits: Int32(5)" data-type="int (32-bit)" data-why="Whole number. Use <code>Int32()</code> / <code>NumberInt()</code> in <code>mongosh</code> when a schema demands <code>bsonType: &quot;int&quot;</code>.">visits</button>
+  <button type="button" class="bson-chip" data-field='price: Decimal128("199.90")' data-type="Decimal128" data-why="<b>Exact</b> decimal math for money — unlike floating-point double where <code>0.1 + 0.2 = 0.30000000000000004</code>.">price</button>
+  <button type="button" class="bson-chip" data-field='joined: ISODate("2026-01-10")' data-type="Date" data-why="Real timestamp — supports date math, range queries (<code>$gt</code>), and TTL auto-expiry indexes!">joined</button>
+  <button type="button" class="bson-chip" data-field='tags: ["vip", "web"]' data-type="Array" data-why="Ordered list. Can be validated with <code>minItems</code> and <code>items</code> in <code>$jsonSchema</code>.">tags</button>
+  <button type="button" class="bson-chip" data-field='address: { city: "Jaipur" }' data-type="Embedded Object" data-why="Nested document inside a parent document — fetched in a single read with zero joins.">address</button>
+</div>
+<div class="bson-out"></div></div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Reveal BSON Python demo code + $type queries" data-open-label="Hide BSON code"><span class="rv-t">Reveal BSON Python demo code + $type queries</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><pre class="code" data-lang="python" data-label="practice/mongo/ai_demo.py">def bson_demo(db):
+    types = db[&quot;type_demo&quot;]
+    types.delete_many({})
+    types.insert_one({
+        &quot;name&quot;: &quot;Aman&quot;,                          # string
+        &quot;visits&quot;: 3,                             # int
+        &quot;rating&quot;: 4.5,                           # double
+        &quot;price&quot;: Decimal128(&quot;99.90&quot;),            # exact decimal (money)
+        &quot;vip&quot;: True,                             # boolean
+        &quot;joined&quot;: datetime(2026, 1, 5),          # date
+        &quot;tags&quot;: [&quot;spicy&quot;, &quot;veg&quot;],                # array
+        &quot;address&quot;: {&quot;city&quot;: &quot;Delhi&quot;},            # embedded document
+        &quot;note&quot;: None,                            # null
+    })
+    doc = types.find_one({}, {&quot;_id&quot;: 0})
+    return {k: type(v).__name__ for k, v in doc.items()}, types.count_documents({&quot;joined&quot;: {&quot;$gt&quot;: datetime(2026, 1, 1)}})</pre><div class="out">name     -&gt; str
+visits   -&gt; int
+rating   -&gt; float
+price    -&gt; Decimal128
+vip      -&gt; bool
+joined   -&gt; datetime
+tags     -&gt; list
+address  -&gt; dict
+note     -&gt; NoneType</div><pre class="code" data-lang="js">db.orders.find({ amount: { $type: &quot;int&quot; } })
+db.orders.find({ order_date: { $type: &quot;string&quot; } })
+db.type_demo.find({ joined: { $gt: new Date(&quot;2026-01-01&quot;) } })</pre></div></div></section><section class="block reveal"><h2 id="cases">🧩 Case studies: Embed vs Reference (animated switch)</h2><div class="lab er-toggle"><div class="lh"><span>⇄ Switch layout to compare trade-offs</span><small>One rule: read together → embed; shared / unbounded → reference</small></div><div class="lb">
+<div class="preset-row">
+  <button type="button" data-mode="embed">📦 Embed inside 1 doc</button>
+  <button type="button" data-mode="ref">🔗 Reference across 2 collections</button>
+</div>
+<div class="er-cards er-view"></div>
+<div class="er-meter"><span>Read speed</span><div class="track"><i class="m-read"></i></div><b class="v-read"></b></div>
+<div class="er-meter"><span>Data duplication</span><div class="track"><i class="m-dup" style="background:#f59e0b"></i></div><b class="v-dup"></b></div>
+<div class="er-meter"><span>Safe for huge growth</span><div class="track"><i class="m-growth" style="background:#3b82f6"></i></div><b class="v-growth"></b></div>
+<p class="mini er-note"></p></div></div><div class="tabs"><div class="tab-pane" data-title="🛒 Online shop"><p><b>Embed</b> product <code>specs</code> &amp; a few <code>top_reviews</code>. <b>Reference</b> <code>customer_id</code> &amp; <code>product_id</code> in orders, and copy price at purchase time so future price changes never rewrite old bills.</p></div><div class="tab-pane" data-title="📝 Blog"><p><b>Reference</b> <code>author_id</code> (shared by many posts). <b>Embed</b> a small list of comments — move comments to their own collection if a post can get thousands.</p></div><div class="tab-pane" data-title="🍽️ Restaurant"><p>Flat exam order table → 1 collection is enough. If restaurants also have profiles/menus, split into <code>restaurants</code> + <code>orders</code> and join with <code>$lookup</code>.</p></div></div></section><section class="block reveal"><h2 id="index-ai">🚀 Query speed race (COLLSCAN vs IXSCAN), AI &amp; Mongoose</h2><div class="lab idx-race"><div class="lh"><span>🏁 Animate finding doc #28</span><button type="button" class="btn small run-race">▶ Run Race</button></div><div class="lb">
+<div class="race-lane"><div class="race-label"><span>🐢 COLLSCAN (no index — checks every doc)</span></div><div class="race-dots lane-coll"></div></div>
+<div class="race-lane"><div class="race-label"><span>⚡ IXSCAN (sorted index — jumps straight to it)</span></div><div class="race-dots lane-ix"></div></div>
+<p class="mini race-info" style="margin-top:10px">Click <b>Run Race</b> to compare <code>COLLSCAN</code> vs <code>IXSCAN</code>.</p></div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Reveal AI Analytics, Query Optimization, Production &amp; Mongoose CRUD" data-open-label="Hide AI, optimization, production &amp; Mongoose"><span class="rv-t">Reveal AI Analytics, Query Optimization, Production &amp; Mongoose CRUD</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><h3>AI Predictive Analytics &amp; Trend Prediction</h3><pre class="code" data-lang="python" data-label="practice/mongo/ai_demo.py">def monthly_sales(orders):
+    pipeline = [
+        {&quot;$match&quot;: {&quot;status&quot;: &quot;Delivered&quot;}},
+        {&quot;$group&quot;: {&quot;_id&quot;: {&quot;$substr&quot;: [&quot;$order_date&quot;, 0, 7]}, &quot;sales&quot;: {&quot;$sum&quot;: &quot;$amount&quot;}}},
+        {&quot;$sort&quot;: {&quot;_id&quot;: 1}},
+    ]
+    return list(orders.aggregate(pipeline))
+
+
+def predict_next_month(sales):
+    x = np.arange(len(sales))                      # 0, 1, 2 ...  (month numbers)
+    y = [m[&quot;sales&quot;] for m in sales]
+    slope, start = np.polyfit(x, y, 1)             # the straight line that fits best
+    return round(slope * len(sales) + start)       # where the line goes next
+
+
+def save_prediction(db, value):
+    db[&quot;predictions&quot;].insert_one({&quot;for&quot;: &quot;next month&quot;, &quot;sales&quot;: value, &quot;made_by&quot;: &quot;straight-line trend&quot;})</pre><div class="out">2026-01  sales = 3350
+2026-02  sales = 6450
+2026-03  sales = 3920
+
+Prediction for next month: Rs 5143</div><pre class="code" data-lang="python" data-label="scikit-learn example">def cancel_model(orders):
+    from sklearn.linear_model import LogisticRegression
+    rows = list(orders.find({}, {&quot;_id&quot;: 0, &quot;amount&quot;: 1, &quot;quantity&quot;: 1, &quot;status&quot;: 1}))
+    X = [[r[&quot;amount&quot;], r[&quot;quantity&quot;]] for r in rows]                 # what we know about an order
+    y = [1 if r[&quot;status&quot;] == &quot;Cancelled&quot; else 0 for r in rows]       # what we want to guess
+    model = LogisticRegression(max_iter=1000).fit(X, y)
+    accuracy = model.score(X, y)
+    always_delivered = 1 - sum(y) / len(y)                           # the lazy guess &quot;nothing is ever cancelled&quot;
+    chance = model.predict_proba([[1400, 4]])[0][1]                  # chance a Rs 1400, 4-plate order is cancelled
+    return round(accuracy, 3), round(always_delivered, 3), round(float(chance), 3)</pre><div class="out">model accuracy      : 0.8
+always-guess-Delivered: 0.775
+chance a Rs 1400, 4-plate order is cancelled: 0.514</div><h3>Profiler &amp; explain()</h3><pre class="code" data-lang="js">db.setProfilingLevel(1, { slowms: 100 })
+db.system.profile.find().sort({ ts: -1 }).limit(5)
+db.orders.find({ city: &quot;Delhi&quot; }).explain(&quot;executionStats&quot;)</pre><h3>Production best practices</h3><label class="check"><input type="checkbox" data-ck="prod-1"><span>Turn on authentication &amp; keep <code>MONGO_URI</code> in env vars (never in code).</span></label>
+<label class="check"><input type="checkbox" data-ck="prod-2"><span>Use a <b>replica set</b> for failover + take tested backups (<code>mongodump</code> / <code>mongorestore</code>).</span></label>
+<label class="check"><input type="checkbox" data-ck="prod-3"><span>Index searched fields, validate with <code>$jsonSchema</code>, add TTL index for logs/sessions, reuse one <code>MongoClient</code>.</span></label><h3>Node.js (Mongoose) CRUD</h3><pre class="code" data-lang="js">const mongoose = require(&quot;mongoose&quot;);
+const Order = mongoose.model(&quot;Order&quot;, new mongoose.Schema({
+  customer: { type: String, required: true },
+  amount: { type: Number, min: 1 },
+  status: { type: String, enum: [&quot;Delivered&quot;, &quot;Cancelled&quot;], default: &quot;Delivered&quot; }
+}));
+await Order.create({ customer: &quot;Aman&quot;, amount: 560 });                          // C
+await Order.find({ amount: { $gt: 500 } }).sort({ amount: -1 });               // R
+await Order.updateOne({ customer: &quot;Aman&quot; }, { $set: { status: &quot;Cancelled&quot; } });// U
+await Order.deleteOne({ customer: &quot;Aman&quot; });                                   // D</pre><div class="callout simple"><div class="ic">💡</div><div><b class="t">Vector search &amp; AutoML in 1 line each</b><p><b>Vector search:</b> turns text/images into number lists (embeddings) so MongoDB Atlas searches by <i>meaning</i>. <b>AutoML:</b> software tries many models/settings automatically and picks the best.</p></div></div></div></div></section><section class="block reveal"><label class="check"><input type="checkbox" data-ck="done:m6-practical"><span><b>I finished this lesson</b> (your tick is saved in this browser and shows on the home page)</span></label></section><div class="pager"><a href="../mongodb/m5-python-jupyter.html"><small>← Previous</small>5. Python, PyMongo, Jupyter widgets</a><a class="nx" href="../mongodb/m7-viva.html"><small>Next →</small>7. Viva questions</a></div></main></div>
+<footer>Made for your practical exam + viva. Everything runs offline - no internet needed. Code on these pages was run and tested.</footer>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body></html>

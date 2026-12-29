@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5. Python, PyMongo, Jupyter widgets - Exam Prep</title>
+<script>(function(){try{var t=localStorage.getItem("ep:theme");if(t!=="dark"&&t!=="light")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="mongo">
+<div class="top"><div class="in"><a class="brand" href="../index.html">📘 Exam Prep</a><a class="nav " href="../index.html">Home</a><a class="nav " href="../plan.html">Exam plan</a><a class="nav on" href="../mongodb/m1-basics.html">MongoDB</a><a class="nav " href="../django/d1-setup.html">Django</a><a class="nav " href="../cluster/c1-spark-basics.html">Cluster Computing</a><button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">🌙 Dark</button></div><div class="progress-top"></div></div>
+<div class="wrap"><aside class="side"><h4>On this page</h4><div class="toc"></div><div class="lessons"><h4>MongoDB lessons</h4><a class="" href="../mongodb/m1-basics.html">🧭 1. NoSQL and MongoDB basics</a><a class="" href="../mongodb/m2-crud.html">✏️ 2. CRUD: insert, find, update, delete</a><a class="" href="../mongodb/m3-schema.html">🧩 3. Schema design, validation, indexes</a><a class="" href="../mongodb/m4-aggregation.html">🏭 4. Aggregation pipeline</a><a class="cur" href="../mongodb/m5-python-jupyter.html">🐍 5. Python, PyMongo, Jupyter widgets</a><a class="" href="../mongodb/m6-practical.html">🎯 6. Practical questions (Solved)</a><a class="" href="../mongodb/m7-viva.html">🗣️ 7. Viva questions</a></div></aside><main><div class="hero reveal"><span class="tag">MongoDB · Lesson 5</span><h1>Python, PyMongo and Jupyter widgets</h1><p class="lead">The exam program is a <b>Jupyter notebook</b>. This lesson gives you every tool it uses, one small piece at a time: Jupyter, PyMongo, pandas, a chart, and buttons/forms.</p></div><section class="block reveal"><h2 id="jupyter">📓 Jupyter notebook in 2 minutes</h2>
+<p>A notebook is a page made of <b>cells</b>. You write a little code in a cell, press <b>Shift + Enter</b>, and the result appears right under it. Variables stay alive between cells - so a later cell can use something made earlier.</p><div class="grid"><div class="card"><div class="em">🟦</div><h3>Code cell</h3><p>Python code. Press <kbd>Shift</kbd>+<kbd>Enter</kbd> to run.</p></div><div class="card"><div class="em">📝</div><h3>Markdown cell</h3><p>Plain text for headings and notes. Use it for the task titles.</p></div><div class="card"><div class="em">🔁</div><h3>Kernel</h3><p>The Python 'engine' behind the notebook. If things act weird: <b>Kernel → Restart &amp; Run All</b>.</p></div><div class="card"><div class="em">📦</div><h3>Variables stay</h3><p>If cell 5 uses <code>orders</code>, cell 2 must have been run first.</p></div></div><pre class="code" data-lang="bash">pip install pymongo pandas matplotlib ipywidgets notebook
+jupyter notebook          # opens the notebook in your browser</pre><div class="callout warn"><div class="ic">⚠️</div><div><b class="t">Run order matters</b><p>If you get <code>NameError: name 'orders' is not defined</code>, you skipped the connect cell. Run cells from the <b>top</b>.</p></div></div></section><section class="block reveal"><h2 id="pymongo">🐍 PyMongo - talk to MongoDB from Python</h2><p>PyMongo is a Python library. Three lines connect you; after that the methods have the <b>same names</b> as in the shell (just with <code>snake_case</code> and quotes around keys).</p><pre class="code" data-lang="python" data-label="Step 0 - connect">from pymongo import MongoClient
+import pandas as pd
+import matplotlib.pyplot as plt
+import ipywidgets as widgets
+from IPython.display import display, clear_output
+
+client = MongoClient(&quot;mongodb://localhost:27017/&quot;)   # 27017 is MongoDB&#x27;s normal door number
+db = client[&quot;restaurant_db&quot;]                         # the database
+orders = db[&quot;orders&quot;]                                # the collection (like a table)
+
+print(&quot;Total orders:&quot;, orders.count_documents({}))
+print(orders.find_one({}, {&quot;_id&quot;: 0}))               # peek at one document</pre><div class="out">Total orders: 40
+{&#x27;order_id&#x27;: 1, &#x27;customer&#x27;: &#x27;Aman&#x27;, &#x27;restaurant&#x27;: &#x27;Pizza Palace&#x27;, &#x27;city&#x27;: &#x27;Mumbai&#x27;, &#x27;food_item&#x27;: &#x27;Margherita Pizza&#x27;, &#x27;quantity&#x27;: 4, &#x27;amount&#x27;: 1400, &#x27;status&#x27;: &#x27;Cancelled&#x27;, &#x27;order_date&#x27;: &#x27;2026-03-04&#x27;}
+[2K
+[2K
+40 orders with amount &gt;= 0
+    order_id customer       restaurant  ...  amount     status  order_date
+0          1     Aman     Pizza Palace  ...    1400  Cancelled  2026-03-04
+1          2     Neha     Pizza Palace  ...     210  Cancelled  2026-02-14
+2          3    Vikas     Spice Garden  ...     320  Cancelled  2026-03-04
+3          4    Vikas       Burger Hub  ...     110  Cancelled  2026-01-02
+4          5    Vikas    Biryani House  ...     840  Cancelled  2026-01-19
+5          6     Riya     Pizza Palace  ...     420  Delivered  2026-03-07
+6          7     Aman     Pizza Palace  ...     350  Delivered  2026-02-22
+7          8    Pooja    Biryani House  ...     660  Delivered  2026-02-12
+8          9     Neha     Pizza Palace  ...     700  Cancelled  2026-02-17
+9         10    Rahul  Tandoori Nights  ...     200  Delivered  2026-01-04
+10        11   Simran    Biryani House  ...     440  Delivered  2026-02-14
+11        12   Simran     Spice Garden  ...      40  Delivered  2026-02-20
+12        13     Riya  Tandoori Nights  ...     800  Delivered  2026-02-16
+13        14     Aman      Dosa Corner  ...      50  Delivered  2026-02-21
+14        15    Rahul    Biryani House  ...     160  Delivered  2026-03-12
+15        16    Karan     Spice Garden  ...     720  Delivered  2026-02-02
+16        17     Neha       Burger Hub  ...     180  Delivered  2026-02-03
+17        18    Rahul       Burger Hub  ...     360  Delivered  2026-02-28
+18        19   Simran    Biryani House  ...     880  Delivered  2026-02-08
+19        20    Karan       Burger Hub  ...     360  Delivered  2026-01-01
+20        21    Rahul  Tandoori Nights  ...     400  Delivered  2026-01-14
+21        22    Karan    Biryani House  ...     660  Delivered  2026-03-20
+22        23    Pooja      Dosa Corner  ...      50  Delivered  2026-03-26
+23        24    Vikas    Biryani House  ...     880  Delivered  2026-02-21
+24        25     Riya  Tandoori Nights  ...     580  Delivered  2026-02-06
+25        26     Riya     Spice Garden  ...     240  Cancelled  2026-01-18
+26        27     Riya     Spice Garden  ...     240  Delivered  2026-03-13
+27        28   Simran       Burger Hub  ...     330  Delivered  2026-02-04
+28        29    Pooja     Spice Garden  ...     960  Delivered  2026-01-05
+29        30    Rahul     Spice Garden  ...     120  Delivered  2026-03-06
+30        31   Simran    Biryani House  ...     560  Cancelled  2026-03-01
+31        32    Rahul    Biryani House  ...     220  Delivered  2026-01-12
+32        33     Neha       Burger Hub  ...     330  Delivered  2026-01-26
+33        34     Neha       Burger Hub  ...     180  Delivered  2026-02-24
+34        35    Pooja     Spice Garden  ...     960  Delivered  2026-03-20
+35        36   Simran     Pizza Palace  ...     360  Cancelled  2026-01-08
+36        37     Neha  Tandoori Nights  ...     870  Delivered  2026-03-27
+37        38     Riya     Spice Garden  ...     720  Delivered  2026-01-13
+38        39    Karan      Dosa Corner  ...     440  Delivered  2026-03-11
+39        40    Pooja     Spice Garden  ...     160  Delivered  2026-01-24
+
+[40 rows x 9 columns]
+interactive(children=(IntSlider(value=0, description=&#x27;Min amount&#x27;, max=1500, step=50), Output()), _dom_classes=(&#x27;widget-interact&#x27;,))
+Most popular: Veg Biryani - 17 plates
+Cancelled orders: 22.5%
+[2K
+[2K
+   order_id customer    restaurant  ...  amount     status  order_date
+0         1     Aman  Pizza Palace  ...    1400  Cancelled  2026-03-04
+1         7     Aman  Pizza Palace  ...     350  Delivered  2026-02-22
+2        14     Aman   Dosa Corner  ...      50  Delivered  2026-02-21
+
+[3 rows x 9 columns]
+interactive(children=(Dropdown(description=&#x27;Customer&#x27;, options=(&#x27;Aman&#x27;, &#x27;Karan&#x27;, &#x27;Neha&#x27;, &#x27;Pooja&#x27;, &#x27;Rahul&#x27;, &#x27;Riya&#x27;, &#x27;Simran&#x27;, &#x27;Vikas&#x27;), value=&#x27;Aman&#x27;), Output()), _dom_classes=(&#x27;widget-interact&#x27;,))
+Button(button_style=&#x27;info&#x27;, description=&#x27;Export to CSV&#x27;, style=ButtonStyle()) Output()
+VBox(children=(Text(value=&#x27;&#x27;, description=&#x27;Customer&#x27;), Dropdown(description=&#x27;Restaurant&#x27;, options=(&#x27;Biryani House&#x27;, &#x27;Burger Hub&#x27;, &#x27;Dosa Corner&#x27;, &#x27;Pizza Palace&#x27;, &#x27;Spice Garden&#x27;, &#x27;Tandoori Nights&#x27;), value=&#x27;Biryani House&#x27;), Text(value=&#x27;&#x27;, description=&#x27;Food item&#x27;), IntText(value=1, description=&#x27;Quantity&#x27;), IntText(value=0, description=&#x27;Amount&#x27;), Dropdown(description=&#x27;Status&#x27;, options=(&#x27;Delivered&#x27;, &#x27;Cancelled&#x27;), value=&#x27;Delivered&#x27;), Button(button_style=&#x27;success&#x27;, description=&#x27;Add order&#x27;, style=ButtonStyle()), Output()))</div><table class="t"><tr><th>Shell</th><th>PyMongo (Python)</th></tr><tr><td><code>insertOne({...})</code></td><td><code>insert_one({...})</code></td></tr><tr><td><code>find({...})</code></td><td><code>find({...})</code> (returns a cursor - wrap with <code>list(...)</code>)</td></tr><tr><td><code>findOne({...})</code></td><td><code>find_one({...})</code></td></tr><tr><td><code>updateOne(f, {$set: ...})</code></td><td><code>update_one(f, {"$set": ...})</code></td></tr><tr><td><code>deleteMany({...})</code></td><td><code>delete_many({...})</code></td></tr><tr><td><code>countDocuments({...})</code></td><td><code>count_documents({...})</code></td></tr><tr><td><code>aggregate([...])</code></td><td><code>aggregate([...])</code> (wrap with <code>list(...)</code>)</td></tr><tr><td><code>sort({amount: -1})</code></td><td><code>.sort("amount", -1)</code> or <code>.sort([("amount", -1)])</code></td></tr></table><div class="callout warn"><div class="ic">⚠️</div><div><b class="t">Three Python-only traps</b><p><b>1.</b> <code>find()</code> returns a cursor, not a list → use <code>list(orders.find(...))</code>. <b>2.</b> Write <code>True/False/None</code> with capital letters. <b>3.</b> Each result has an <code>_id</code> of type ObjectId - hide it with <code>{"_id": 0}</code> as the second argument of <code>find</code>.</p></div></div></section><section class="block reveal"><h2 id="data">📥 Getting data into MongoDB</h2><p>The exam may give a <b>CSV file</b> or ready data. To load a CSV into a collection:</p><pre class="code" data-lang="python">import pandas as pd
+df = pd.read_csv(&quot;orders_sample.csv&quot;)            # read the file into a table (DataFrame)
+orders.delete_many({})                            # optional: empty the collection first
+orders.insert_many(df.to_dict(&quot;records&quot;))        # list of dictionaries -&gt; many documents
+print(orders.count_documents({}))</pre><div class="callout simple"><div class="ic">💡</div><div><b class="t">Practice files</b><p>In <code>practice/mongo/</code> you have <b>seed_data.py</b> (run <code>python seed_data.py</code> once to fill MongoDB with 40 orders) and <b>orders_sample.csv</b> (the same data as a file).</p></div></div></section><section class="block reveal"><h2 id="pandas">🐼 pandas - the neat table</h2><p>pandas turns a list of documents into a table that prints nicely and can be saved as CSV. You only need <b>five</b> things:</p><pre class="code" data-lang="python">import pandas as pd
+rows = list(orders.find({&quot;amount&quot;: {&quot;$gte&quot;: 500}}, {&quot;_id&quot;: 0}))   # list of dicts
+df = pd.DataFrame(rows)                    # 1. make the table
+display(df)                                # 2. show it nicely in Jupyter (or just write df on the last line)
+df.sort_values(&quot;amount&quot;, ascending=False)  # 3. sort
+df.groupby(&quot;city&quot;)[&quot;amount&quot;].sum()         # 4. group and add (an alternative to $group)
+df.to_csv(&quot;filtered_orders.csv&quot;, index=False)   # 5. save to a CSV file</pre><div class="callout tip"><div class="ic">🎯</div><div><b class="t">Empty result</b><p>If <code>rows</code> is empty, the DataFrame has no columns and <code>df["city"]</code> crashes. Check <code>if df.empty:</code> first.</p></div></div></section><section class="block reveal"><h2 id="chart">📊 A chart in 4 lines</h2><pre class="code" data-lang="python">import matplotlib.pyplot as plt
+plt.bar(df[&quot;city&quot;], df[&quot;sales&quot;])      # x values, bar heights
+plt.title(&quot;City-wise sales&quot;); plt.xlabel(&quot;City&quot;); plt.ylabel(&quot;Sales (Rs)&quot;)
+plt.show()</pre><p>Other charts: <code>plt.pie(df['sales'], labels=df['city'])</code> for a pie, <code>plt.plot(x, y)</code> for a line.</p><div class="callout paper"><div class="ic">📝</div><div><b class="t">Paper tip</b><p>Draw a tiny sketch of the chart on paper with labelled axes. Examiners love seeing that you know what the chart shows.</p></div></div></section><section class="block reveal"><h2 id="widgets">🎛️ ipywidgets - buttons, menus and forms</h2><p>Widgets are ready-made controls. The pattern is always the same - <b>make a control → write what happens → connect them</b>:</p><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">🧱</span><b>Make a widget</b><span class="hid"><code>btn = widgets.Button(description="Export")</code></span></div><div class="st-node" data-hl=""><span class="em">🛠️</span><b>Write a function</b><span class="hid"><code>def export_csv(button): ...</code> - what should happen when it is pressed</span></div><div class="st-node" data-hl=""><span class="em">🔗</span><b>Connect</b><span class="hid"><code>btn.on_click(export_csv)</code></span></div><div class="st-node" data-hl=""><span class="em">🖥️</span><b>Show it</b><span class="hid"><code>display(btn)</code> puts it on the page. Press it, and your function runs.</span></div></div></div><div class="tabs"><div class="tab-pane" data-title="Button"><pre class="code" data-lang="python">import ipywidgets as widgets
+from IPython.display import display, clear_output
+
+btn = widgets.Button(description=&quot;Say hi&quot;, button_style=&quot;success&quot;)
+msg = widgets.Output()               # a box where we print results
+
+def on_press(button):
+    with msg:                        # print INTO the box
+        clear_output()               # wipe the old message first
+        print(&quot;Hello from the button!&quot;)
+
+btn.on_click(on_press)
+display(btn, msg)</pre></div><div class="tab-pane" data-title="Menu &amp; slider"><pre class="code" data-lang="python">city_menu = widgets.Dropdown(options=[&quot;Delhi&quot;, &quot;Mumbai&quot;], description=&quot;City&quot;)
+amount = widgets.IntSlider(value=0, min=0, max=1500, step=50, description=&quot;Min amount&quot;)
+name_box = widgets.Text(description=&quot;Name&quot;)
+qty_box = widgets.IntText(value=1, description=&quot;Quantity&quot;)
+
+city_menu.value      # read what the user chose
+amount.value         # read the slider number</pre></div><div class="tab-pane" data-title="interact (the shortcut)"><pre class="code" data-lang="python">def show(min_amount):
+    print(&quot;You chose&quot;, min_amount)
+
+widgets.interact(show, min_amount=widgets.IntSlider(min=0, max=1500, step=50))
+# interact builds the control for you AND calls show() every time the slider moves</pre></div><div class="tab-pane" data-title="Whole form"><pre class="code" data-lang="python" data-label="form fields">f_customer = widgets.Text(description=&quot;Customer&quot;)
+f_restaurant = widgets.Dropdown(options=sorted(orders.distinct(&quot;restaurant&quot;)), description=&quot;Restaurant&quot;)
+f_food = widgets.Text(description=&quot;Food item&quot;)
+f_qty = widgets.IntText(value=1, description=&quot;Quantity&quot;)
+f_amount = widgets.IntText(value=0, description=&quot;Amount&quot;)
+f_status = widgets.Dropdown(options=[&quot;Delivered&quot;, &quot;Cancelled&quot;], description=&quot;Status&quot;)
+add_btn = widgets.Button(description=&quot;Add order&quot;, button_style=&quot;success&quot;)
+add_msg = widgets.Output()</pre></div></div><div class="callout simple"><div class="ic">💡</div><div><b class="t">Why Output + clear_output?</b><p>Without <code>Output</code>, text printed by a button may appear in the wrong place. <code>clear_output()</code> removes the old message so the screen does not fill up.</p></div></div><div class="callout bad"><div class="ic">❌</div><div><b class="t">If widgets show as plain text</b><p>Run <code>pip install ipywidgets</code> in the same environment as the notebook, restart the kernel, and refresh the page.</p></div></div></section><section class="block reveal"><h2 id="node">🟩 Bonus: the same thing in Node.js (Mongoose)</h2><p>Your syllabus also mentions Node.js. You only need the idea:</p><pre class="code" data-lang="js">const mongoose = require(&quot;mongoose&quot;);
+await mongoose.connect(&quot;mongodb://localhost:27017/restaurant_db&quot;);
+
+const Order = mongoose.model(&quot;Order&quot;, new mongoose.Schema({
+  customer: String, amount: Number, status: String
+}));
+
+await Order.create({ customer: &quot;Aman&quot;, amount: 560, status: &quot;Delivered&quot; });   // insert
+const big = await Order.find({ amount: { $gt: 500 } });                        // find</pre><div class="callout simple"><div class="ic">💡</div><div><b class="t">Mongoose in one line</b><p>Mongoose lets you <b>describe a schema in code</b> (types of each field) on top of MongoDB. PyMongo has no built-in schema - you just send dictionaries.</p></div></div></section><section class="block reveal"><h2 id="errors">🚑 Errors you will meet (and the fix)</h2><table class="t"><tr><th>Error</th><th>What it means</th><th>Fix</th></tr><tr><td><code>ServerSelectionTimeoutError</code></td><td>MongoDB is not running</td><td>Start the MongoDB service; check the port 27017</td></tr><tr><td><code>NameError: name 'orders' is not defined</code></td><td>You skipped the connect cell</td><td>Run the cells from the top</td></tr><tr><td><code>KeyError: 'city'</code></td><td>That column does not exist (maybe empty result)</td><td>Print <code>df.columns</code>; check spelling; check <code>df.empty</code></td></tr><tr><td><code>ObjectId is not JSON serializable</code></td><td><code>_id</code> cannot be turned into JSON/CSV</td><td>Hide it: <code>find({...}, {"_id": 0})</code></td></tr><tr><td><code>TypeError: 'Cursor' object is not subscriptable</code></td><td>You used <code>[ ]</code> on a cursor</td><td><code>list(orders.find(...))</code> first</td></tr><tr><td>Button does nothing</td><td>Function not connected</td><td>Did you call <code>btn.on_click(function)</code> (without brackets) and <code>display(btn)</code>?</td></tr></table></section><section class="block reveal"><label class="check"><input type="checkbox" data-ck="done:m5-python-jupyter"><span><b>I finished this lesson</b> (your tick is saved in this browser and shows on the home page)</span></label></section><div class="pager"><a href="../mongodb/m4-aggregation.html"><small>← Previous</small>4. Aggregation pipeline</a><a class="nx" href="../mongodb/m6-practical.html"><small>Next →</small>6. Practical questions (Solved)</a></div></main></div>
+<footer>Made for your practical exam + viva. Everything runs offline - no internet needed. Code on these pages was run and tested.</footer>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body></html>

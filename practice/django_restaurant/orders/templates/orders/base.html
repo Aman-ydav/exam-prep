@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Restaurant Orders{% endblock %}</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 24px auto; padding: 0 16px; color: #222; }
+    nav { display: flex; gap: 16px; align-items: center; border-bottom: 2px solid #ddd; padding-bottom: 10px; margin-bottom: 20px; }
+    nav form { display: inline; margin: 0; }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+    th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+    th { background: #f2f2f2; }
+    .box { background: #f7faf7; border: 1px solid #cfe3cf; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+    .bar { background: #2e8b57; color: white; padding: 3px 8px; margin: 4px 0; border-radius: 4px; white-space: nowrap; }
+    .errorlist { color: #b00020; }
+  </style>
+</head>
+<body>
+  <nav>
+    <b>Restaurant Orders</b>
+    <a href="{% url 'dashboard' %}">Dashboard</a>
+    <a href="{% url 'add_order' %}">Add order</a>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Logout ({{ user.username }})</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Login</a>
+    {% endif %}
+  </nav>
+  {% block content %}{% endblock %}
+</body>
+</html>

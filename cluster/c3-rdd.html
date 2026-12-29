@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3. RDDs - Exam Prep</title>
+<script>(function(){try{var t=localStorage.getItem("ep:theme");if(t!=="dark"&&t!=="light")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="cluster">
+<div class="top"><div class="in"><a class="brand" href="../index.html">📘 Exam Prep</a><a class="nav " href="../index.html">Home</a><a class="nav " href="../plan.html">Exam plan</a><a class="nav " href="../mongodb/m1-basics.html">MongoDB</a><a class="nav " href="../django/d1-setup.html">Django</a><a class="nav on" href="../cluster/c1-spark-basics.html">Cluster Computing</a><button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">🌙 Dark</button></div><div class="progress-top"></div></div>
+<div class="wrap"><aside class="side"><h4>On this page</h4><div class="toc"></div><div class="lessons"><h4>Cluster Computing lessons</h4><a class="" href="../cluster/c1-spark-basics.html">🧭 1. Introduction to Spark</a><a class="" href="../cluster/c2-scala.html">🧪 2. Scala programming</a><a class="cur" href="../cluster/c3-rdd.html">📚 3. RDDs</a><a class="" href="../cluster/c4-graphx.html">🕸️ 4. GraphX</a><a class="" href="../cluster/c5-spark-sql.html">🗃️ 5. Spark SQL</a><a class="" href="../cluster/c6-kafka-streaming.html">🌊 6. Kafka and Spark Streaming</a><a class="" href="../cluster/c7-spark-ml.html">🤖 7. Machine learning (PySpark)</a><a class="" href="../cluster/c8-exam-solutions.html">🎯 8. Practice questions, solved</a><a class="" href="../cluster/c9-viva.html">🗣️ 9. Viva questions</a></div></aside><main><div class="hero reveal"><span class="tag">Cluster Computing · Lesson 3</span><h1>RDDs - Spark's basic building block</h1><p class="lead">An <b>RDD</b> is a big collection of data that is <b>split into pieces</b> spread over many computers. You work on it with a few easy verbs: <i>map, filter, reduce...</i>. All programs here were run in a real Spark shell.</p></div><section class="block reveal"><h2 id="what">📚 What is an RDD?</h2><p><b>Picture:</b> 1000 exam papers to check. You cut the pile into 4 small piles and give one to each of 4 teachers. Each teacher checks their pile <b>at the same time</b>. The pile of papers = the RDD; each small pile = a <b>partition</b>.</p><table class="t"><tr><th>Letter</th><th>Word</th><th>Plain meaning</th></tr><tr><td>R</td><td><b>Resilient</b></td><td>survives failures - if a machine dies, Spark <b>rebuilds</b> the lost piece from its recipe (lineage)</td></tr><tr><td>D</td><td><b>Distributed</b></td><td>split into partitions across many machines</td></tr><tr><td>D</td><td><b>Dataset</b></td><td>a collection of items (numbers, lines, tuples...)</td></tr></table><div class="grid"><div class="card"><div class="em">🧊</div><h3>Immutable</h3><p>You <b>cannot change</b> an RDD. Every operation makes a <b>new</b> RDD.</p></div><div class="card"><div class="em">😴</div><h3>Lazy</h3><p>Operations are only <b>planned</b> until you ask for an answer.</p></div><div class="card"><div class="em">🧾</div><h3>Lineage</h3><p>Spark remembers the chain of steps that made each RDD - that is how it recovers.</p></div><div class="card"><div class="em">🧮</div><h3>In-memory</h3><p>Can be kept in RAM with <code>cache()</code> for fast re-use.</p></div><div class="card"><div class="em">🔗</div><h3>Typed</h3><p>Each element has a type: <code>RDD[Int]</code>, <code>RDD[String]</code>, <code>RDD[(String, Int)]</code>.</p></div></div><div class="quiz" data-answer="3"><div class="q">🧠 Quick check: Which of these is a characteristic of an RDD?</div><label><input type="radio" name="q534769" value="0"> Distributed</label><label><input type="radio" name="q534769" value="1"> Immutable</label><label><input type="radio" name="q534769" value="2"> Fault tolerant</label><label><input type="radio" name="q534769" value="3"> All of the above</label><div class="why"><b>Answer:</b> RDDs are distributed, immutable and fault tolerant (resilient).</div></div><div class="quiz" data-answer="1"><div class="q">🧠 Quick check: Why is an RDD called 'Resilient'?</div><label><input type="radio" name="q129654" value="0"> It is stored permanently</label><label><input type="radio" name="q129654" value="1"> It is fault tolerant - lost pieces can be rebuilt</label><label><input type="radio" name="q129654" value="2"> It is always sorted</label><div class="why"><b>Answer:</b> Resilient = recovers from failure using its lineage.</div></div></section><section class="block reveal"><h2 id="lazy">😴 Transformations vs actions (the most important idea)</h2><p>Two kinds of operations. Watch how Spark waits:</p><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">📝</span><b>Transformation</b><span class="hid"><code>map, filter, flatMap...</code> <b>describe</b> a change. They return a <b>new RDD</b> but do <b>not run</b> anything yet.</span></div><div class="st-node" data-hl=""><span class="em">🗺️</span><b>Plan grows</b><span class="hid">Spark just writes the steps in a plan (the lineage / DAG): <i>parallelize → map → filter</i>.</span></div><div class="st-node" data-hl=""><span class="em">🎬</span><b>Action</b><span class="hid"><code>collect, count, take, reduce, foreach...</code> ask for a <b>real answer</b>. <b>Now</b> Spark runs the plan.</span></div><div class="st-node" data-hl=""><span class="em">🏁</span><b>Result</b><span class="hid">The answer comes back to you (the driver).</span></div></div></div><table class="t"><tr><th>Transformations (lazy)</th><th>Actions (run now)</th></tr><tr><td><code>map</code>, <code>filter</code>, <code>flatMap</code></td><td><code>collect()</code>, <code>take(n)</code>, <code>first()</code></td></tr><tr><td><code>union</code>, <code>intersection</code>, <code>distinct</code></td><td><code>count()</code>, <code>reduce(f)</code>, <code>sum()</code></td></tr><tr><td><code>reduceByKey</code>, <code>groupByKey</code>, <code>sortByKey</code>, <code>join</code></td><td><code>countByValue()</code>, <code>foreach(f)</code>, <code>saveAsTextFile</code></td></tr></table><div class="callout simple"><div class="ic">💡</div><div><b class="t">Why lazy?</b><p>Because Spark can look at the <b>whole plan</b> first and choose the cheapest way - for example, doing the filter before the heavy work. Viva: <i>'Transformations are lazy: they build a plan; an action triggers execution.'</i></p></div></div></section><section class="block reveal"><h2 id="create">🧱 Creating RDDs</h2><pre class="code" data-lang="scala">val a = sc.parallelize(Array(10, 20, 30, 40, 50))     // 1. from a local collection
+val b = sc.textFile(&quot;data/students.txt&quot;)               // 2. from a file (one item per line)
+val c = a.map(x =&gt; x * 2)                              // 3. from another RDD (a transformation)</pre><div class="callout simple"><div class="ic">💡</div><div><b class="t">Invoking the Spark shell</b><p>Run <code>spark-shell</code>. You will see <code>scala&gt;</code>. <code>sc</code> (SparkContext) and <code>spark</code> (SparkSession) already exist - just type code.</p></div></div></section><section class="block reveal"><h2 id="ops">🛠️ The 16 RDD operations (your practice questions)</h2><p>Each row is one practice question. Results below were printed by a real Spark shell.</p><table class="t"><tr><th>#</th><th>Operation</th><th>Task</th><th>Code</th><th>Result</th></tr><tr><td>1</td><td><code>parallelize</code></td><td>Make an RDD from numbers</td><td><code>sc.parallelize(Array(10, 20, 30, 40, 50))</code></td><td><code>10, 20, 30, 40, 50</code></td></tr><tr><td>2</td><td><code>textFile</code></td><td>Read a file into an RDD</td><td><code>sc.textFile("data/students.txt")</code></td><td><code>Rahul,CSE,85, Priya,ECE,92, Amit,CSE,76, Neha,ECE,89, Rohit,ME,64</code></td></tr><tr><td>3</td><td><code>map</code></td><td>Square every number 1 to 10</td><td><code>sc.parallelize(1 to 10).map(x => x * x)</code></td><td><code>1, 4, 9, 16, 25, 36, 49, 64, 81, 100</code></td></tr><tr><td>4</td><td><code>filter</code></td><td>Keep even numbers of 1 to 20</td><td><code>sc.parallelize(1 to 20).filter(x => x % 2 == 0)</code></td><td><code>2, 4, 6, 8, 10, 12, 14, 16, 18, 20</code></td></tr><tr><td>5</td><td><code>flatMap</code></td><td>Split lines into words</td><td><code>lines.flatMap(x => x.split(" "))</code></td><td><code>Hello, World, Spark, Scala</code></td></tr><tr><td>6</td><td><code>union</code></td><td>Join two RDDs (keeps duplicates)</td><td><code>a.union(b)</code></td><td><code>1, 2, 3, 4, 4, 5, 6, 7</code></td></tr><tr><td>7</td><td><code>intersection</code></td><td>Common elements</td><td><code>a.intersection(b)</code></td><td><code>4</code></td></tr><tr><td>8</td><td><code>distinct</code></td><td>Remove duplicates</td><td><code>rdd.distinct()</code></td><td><code>1, 2, 3, 4, 5</code></td></tr><tr><td>9</td><td><code>reduceByKey</code></td><td>Count each product</td><td><code>products.map(x => (x, 1)).reduceByKey(_ + _)</code></td><td><code>(A,4), (B,2), (C,2), (D,1)</code></td></tr><tr><td>10</td><td><code>groupByKey</code></td><td>Group students by department</td><td><code>dept.groupByKey()</code></td><td><code>(CSE,List(Amit, Rahul)), (ECE,List(Neha, Priya)), (ME,List(Rohit))</code></td></tr><tr><td>11</td><td><code>sortByKey</code></td><td>Sort pairs by key</td><td><code>rdd.sortByKey()</code></td><td><code>(A,2), (B,7), (C,4), (G,6)</code></td></tr><tr><td>12</td><td><code>join</code></td><td>Join two (key, value) RDDs by key</td><td><code>t1.join(t2)</code></td><td><code>(A,(80,85)), (B,(75,80)), (C,(90,95))</code></td></tr><tr><td>13</td><td><code>count</code></td><td>How many elements?</td><td><code>rdd.count()</code></td><td><code>20</code></td></tr><tr><td>14</td><td><code>take</code></td><td>First 5 elements</td><td><code>rdd.take(5)</code></td><td><code>1, 2, 3, 4, 5</code></td></tr><tr><td>15</td><td><code>countByValue</code></td><td>Count each distinct value</td><td><code>products.countByValue()</code></td><td><code>(A,4), (B,2), (C,2), (D,1)</code></td></tr><tr><td>16</td><td><code>reduce</code></td><td>Sum all numbers</td><td><code>rdd.reduce(_ + _)</code></td><td><code>150</code></td></tr></table><pre class="code" data-lang="scala" data-label="rdd_basics.scala - the full program">// RDD basics. Run inside spark-shell (sc, the SparkContext, is already created for you).
+def show[T](title: String, a: Array[T]): Unit = println(title + &quot; -&gt; &quot; + a.mkString(&quot;, &quot;))
+
+// 1. parallelize: make an RDD from a local collection
+val rdd1 = sc.parallelize(Array(10, 20, 30, 40, 50))
+show(&quot;1 parallelize&quot;, rdd1.collect())
+
+// 2. textFile: read a file into an RDD (one element per line)
+val students = sc.textFile(&quot;data/students.txt&quot;)
+show(&quot;2 textFile&quot;, students.collect())
+
+// 3. map: square every number
+show(&quot;3 map&quot;, sc.parallelize(1 to 10).map(x =&gt; x * x).collect())
+
+// 4. filter: keep the even numbers
+show(&quot;4 filter&quot;, sc.parallelize(1 to 20).filter(x =&gt; x % 2 == 0).collect())
+
+// 5. flatMap: split lines into words
+val lines = sc.parallelize(List(&quot;Hello World&quot;, &quot;Spark Scala&quot;))
+show(&quot;5 flatMap&quot;, lines.flatMap(x =&gt; x.split(&quot; &quot;)).collect())
+
+// 6. union
+val a = sc.parallelize(Array(1, 2, 3, 4))
+val b = sc.parallelize(Array(4, 5, 6, 7))
+show(&quot;6 union&quot;, a.union(b).collect())
+
+// 7. intersection (common elements)
+show(&quot;7 intersection&quot;, a.intersection(b).collect())
+
+// 8. distinct
+show(&quot;8 distinct&quot;, sc.parallelize(Array(1, 2, 2, 3, 3, 3, 4, 5, 5)).distinct().collect().sorted)
+
+// 9. reduceByKey: count how often each product was bought
+val products = sc.parallelize(Seq(&quot;A&quot;, &quot;B&quot;, &quot;A&quot;, &quot;C&quot;, &quot;A&quot;, &quot;D&quot;, &quot;B&quot;, &quot;A&quot;, &quot;C&quot;))
+show(&quot;9 reduceByKey&quot;, products.map(x =&gt; (x, 1)).reduceByKey(_ + _).collect().sorted)
+
+// 10. groupByKey: group students by department
+val dept = sc.parallelize(Seq((&quot;CSE&quot;, &quot;Rahul&quot;), (&quot;ECE&quot;, &quot;Priya&quot;), (&quot;CSE&quot;, &quot;Amit&quot;), (&quot;ME&quot;, &quot;Rohit&quot;), (&quot;ECE&quot;, &quot;Neha&quot;)))
+show(&quot;10 groupByKey&quot;, dept.groupByKey().mapValues(_.toList.sorted).collect().sortBy(_._1))
+
+// 11. sortByKey
+show(&quot;11 sortByKey&quot;, sc.parallelize(Seq((&quot;A&quot;, 2), (&quot;C&quot;, 4), (&quot;B&quot;, 7), (&quot;G&quot;, 6))).sortByKey().collect())
+
+// 12. join two key-value RDDs
+val t1 = sc.parallelize(Seq((&quot;A&quot;, 80), (&quot;B&quot;, 75), (&quot;C&quot;, 90)))
+val t2 = sc.parallelize(Seq((&quot;A&quot;, 85), (&quot;B&quot;, 80), (&quot;C&quot;, 95)))
+show(&quot;12 join&quot;, t1.join(t2).collect().sortBy(_._1))
+
+// 13. count
+println(&quot;13 count -&gt; &quot; + sc.parallelize(1 to 20).count())
+
+// 14. take
+show(&quot;14 take&quot;, sc.parallelize(1 to 20).take(5))
+
+// 15. countByValue
+println(&quot;15 countByValue -&gt; &quot; + products.countByValue().toSeq.sortBy(_._1).mkString(&quot;, &quot;))
+
+// 16. reduce: sum
+println(&quot;16 reduce -&gt; &quot; + sc.parallelize(Array(10, 20, 30, 40, 50)).reduce(_ + _))</pre><div class="callout paper"><div class="ic">📝</div><div><b class="t">Reading a result</b><p>Pairs like <code>(A,4)</code> are <b>tuples</b>: <code>(key, value)</code>. <code>reduceByKey</code> and <code>groupByKey</code> work only on RDDs of pairs.</p></div></div></section><section class="block reveal"><h2 id="kv">⚖️ reduceByKey vs groupByKey</h2><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">📦</span><b>Data on 2 machines</b><span class="hid">Machine 1 has <code>(A,1) (A,1) (B,1)</code>. Machine 2 has <code>(A,1) (B,1) (B,1)</code>.</span></div><div class="st-node" data-hl=""><span class="em">🧮</span><b>reduceByKey: add locally first</b><span class="hid">Each machine first adds its own: <code>(A,2) (B,1)</code> and <code>(A,1) (B,2)</code>. Only <b>3-4 small numbers</b> travel.</span></div><div class="st-node" data-hl=""><span class="em">📡</span><b>groupByKey: send everything</b><span class="hid">Every single <code>(A,1)</code> is sent over the network and added later. <b>Much more traffic.</b></span></div><div class="st-node" data-hl=""><span class="em">🏆</span><b>Winner</b><span class="hid"><b>reduceByKey</b> for totals and counts. Use groupByKey only when you really need all the values.</span></div></div></div><div class="callout paper"><div class="ic">📝</div><div><b class="t">Viva line</b><p><i>'reduceByKey combines values on each partition before the shuffle, so less data moves across the network; groupByKey moves every value.'</i></p></div></div></section><section class="block reveal"><h2 id="progs">💻 More RDD programs</h2><pre class="code" data-lang="scala" data-label="rdd_programs.scala">// More RDD programs from the practice questions. Run inside spark-shell.
+
+// ---- Student marks RDD ----
+val students = sc.parallelize(Seq((101, &quot;Rahul&quot;, 85), (102, &quot;Priya&quot;, 92), (103, &quot;Amit&quot;, 76), (104, &quot;Neha&quot;, 89)))
+println(&quot;All records:&quot;); students.collect().foreach(println)
+println(&quot;Total students = &quot; + students.count())
+println(&quot;Marks &gt; 80:&quot;); students.filter(x =&gt; x._3 &gt; 80).collect().foreach(println)
+println(&quot;Highest marks = &quot; + students.map(x =&gt; x._3).max())
+
+// ---- Maximum and minimum of an RDD ----
+val nums = sc.parallelize(Seq(12, 45, 7, 89, 23, 56))
+println(&quot;max = &quot; + nums.max() + &quot;, min = &quot; + nums.min())
+
+// ---- Word count with reduceByKey() ----
+val counts = sc.textFile(&quot;data/words.txt&quot;)
+  .flatMap(line =&gt; line.split(&quot; &quot;))
+  .map(word =&gt; (word, 1))
+  .reduceByKey(_ + _)
+println(&quot;Word count:&quot;); counts.collect().sortBy(x =&gt; (-x._2, x._1)).foreach(println)
+
+// ---- Convert an RDD into a DataFrame ----
+import spark.implicits._
+val df = students.toDF(&quot;id&quot;, &quot;name&quot;, &quot;marks&quot;)
+df.printSchema()
+df.show()</pre><div class="out">All records:
+(101,Rahul,85)
+(102,Priya,92)
+(103,Amit,76)
+(104,Neha,89)
+Total students = 4
+Marks &gt; 80:
+(101,Rahul,85)
+(102,Priya,92)
+(104,Neha,89)
+Highest marks = 92
+max = 89, min = 7
+Word count:
+(is,4)
+(spark,4)
+(fast,2)
+(a,1)
+(but,1)
+(cluster,1)
+(hadoop,1)
+(old,1)
+(on,1)
+(runs,1)
+(scala,1)
+(used,1)
+(with,1)
+root
+ |-- id: integer (nullable = false)
+ |-- name: string (nullable = true)
+ |-- marks: integer (nullable = false)
++---+-----+-----+
+| id| name|marks|
++---+-----+-----+
+|101|Rahul|   85|
+|102|Priya|   92|
+|103| Amit|   76|
+|104| Neha|   89|
++---+-----+-----+</div><div class="callout simple"><div class="ic">💡</div><div><b class="t">RDD or DataFrame?</b><p>Use an <b>RDD</b> for unstructured data or when you need full control. Use a <b>DataFrame</b> for table-like data: it has column names and Spark can optimise it better (next lessons).</p></div></div></section><section class="block reveal"><h2 id="shared">🔁 Caching, shared variables and failures</h2><pre class="code" data-lang="scala" data-label="rdd_shared.scala">// Shared variables, caching and lazy evaluation. Run inside spark-shell.
+
+// ---- Broadcast variable: one read-only copy sent to every worker ----
+val discounts = sc.broadcast(Map(&quot;A&quot; -&gt; 10, &quot;B&quot; -&gt; 20))
+val items = sc.parallelize(Seq(&quot;A&quot;, &quot;B&quot;, &quot;A&quot;, &quot;C&quot;))
+println(&quot;discount per item = &quot; + items.map(i =&gt; (i, discounts.value.getOrElse(i, 0))).collect().mkString(&quot;, &quot;))
+
+// ---- Accumulator: workers ADD to it, only the driver reads it ----
+val bad = sc.longAccumulator(&quot;bad records&quot;)
+sc.parallelize(Seq(&quot;10&quot;, &quot;x&quot;, &quot;30&quot;, &quot;y&quot;, &quot;50&quot;)).foreach(s =&gt; if (!s.forall(_.isDigit)) bad.add(1))
+println(&quot;bad records = &quot; + bad.value)
+
+// ---- Lazy evaluation: nothing runs until an ACTION ----
+val numbers = sc.parallelize(1 to 5)
+val doubled = numbers.map(x =&gt; { x * 2 })        // transformation - nothing happens yet
+println(&quot;lineage:\n&quot; + doubled.toDebugString)
+println(&quot;action sum = &quot; + doubled.sum())          // action - NOW it runs
+
+// ---- cache(): keep the result in memory for reuse ----
+val cached = sc.parallelize(1 to 1000).map(x =&gt; x * x).cache()
+println(&quot;first use  = &quot; + cached.count())
+println(&quot;second use = &quot; + cached.sum())
+println(&quot;is cached? &quot; + cached.getStorageLevel.useMemory)</pre><div class="out">discount per item = (A,10), (B,20), (A,10), (C,0)
+bad records = 2
+lineage:
+(2) MapPartitionsRDD[4] at map at &lt;console&gt;:15 []
+ |  ParallelCollectionRDD[3] at parallelize at &lt;console&gt;:14 []
+action sum = 30.0
+first use  = 1000
+second use = 3.338335E8
+is cached? true</div><table class="t"><tr><th>Idea</th><th>What it is</th><th>Use</th></tr><tr><td><code>cache()</code> / <code>persist()</code></td><td>keep the RDD in memory (or disk) after first use</td><td>an RDD used again and again (machine learning loops)</td></tr><tr><td><code>checkpoint()</code></td><td>save the RDD to <b>reliable storage</b> and <b>cut its lineage</b></td><td>very long chains, or streaming that must recover</td></tr><tr><td>Broadcast variable</td><td>one <b>read-only</b> copy sent to each machine</td><td>a lookup table used by every task</td></tr><tr><td>Accumulator</td><td>a counter workers can <b>only add to</b>; only the driver reads it</td><td>counting bad records</td></tr></table><div class="callout paper"><div class="ic">📝</div><div><b class="t">Caching vs checkpointing (viva favourite)</b><p><b>Caching</b> keeps data for speed but <i>keeps the lineage</i> (if lost, it is recomputed). <b>Checkpointing</b> writes data to safe storage and <i>forgets the lineage</i> - used for recovery.</p></div></div><div class="callout paper"><div class="ic">📝</div><div><b class="t">What if an executor fails?</b><p>Spark notices, starts the lost <b>tasks again on another executor</b> and rebuilds the missing partitions from the lineage. The job continues. (Data on the dead executor's cache is recomputed.)</p></div></div><div class="callout warn"><div class="ic">⚠️</div><div><b class="t">Why avoid collect() on big data?</b><p><code>collect()</code> brings <b>every element to the driver's memory</b>. For a huge RDD the driver runs out of memory. Use <code>take(n)</code>, <code>count()</code>, or save to a file instead.</p></div></div></section><section class="block reveal"><label class="check"><input type="checkbox" data-ck="done:c3-rdd"><span><b>I finished this lesson</b> (your tick is saved in this browser and shows on the home page)</span></label></section><div class="pager"><a href="../cluster/c2-scala.html"><small>← Previous</small>2. Scala programming</a><a class="nx" href="../cluster/c4-graphx.html"><small>Next →</small>4. GraphX</a></div></main></div>
+<footer>Made for your practical exam + viva. Everything runs offline - no internet needed. Code on these pages was run and tested.</footer>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body></html>

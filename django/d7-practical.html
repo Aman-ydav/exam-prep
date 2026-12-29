@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7. Practical questions (Solved) - Exam Prep</title>
+<script>(function(){try{var t=localStorage.getItem("ep:theme");if(t!=="dark"&&t!=="light")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="django">
+<div class="top"><div class="in"><a class="brand" href="../index.html">📘 Exam Prep</a><a class="nav " href="../index.html">Home</a><a class="nav " href="../plan.html">Exam plan</a><a class="nav " href="../mongodb/m1-basics.html">MongoDB</a><a class="nav on" href="../django/d1-setup.html">Django</a><a class="nav " href="../cluster/c1-spark-basics.html">Cluster Computing</a><button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">🌙 Dark</button></div><div class="progress-top"></div></div>
+<div class="wrap"><aside class="side"><h4>On this page</h4><div class="toc"></div><div class="lessons"><h4>Django lessons</h4><a class="" href="../django/d1-setup.html">🧭 1. Setup and project structure</a><a class="" href="../django/d2-views-urls.html">🛣️ 2. Views and URLs</a><a class="" href="../django/d3-templates.html">🖼️ 3. Templates, debugging, testing</a><a class="" href="../django/d4-forms.html">📝 4. Forms, GET/POST, CSRF</a><a class="" href="../django/d5-models.html">🗄️ 5. Models, migrations, ORM, admin</a><a class="" href="../django/d6-auth.html">🔐 6. Cookies, sessions, login</a><a class="cur" href="../django/d7-practical.html">🎯 7. Practical questions (Solved)</a><a class="" href="../django/d8-viva.html">🗣️ 8. Viva questions</a><a class="" href="../django/d9-practice-set.html">🧩 9. 10 Practice Problems (Solved)</a><a class="" href="../django/d10-boilerplate.html">⚡ 10. Universal Boilerplate Studio</a></div></aside><main><div class="hero reveal"><span class="tag">Django · Practical Pack (Lessons 7 & 9 combined)</span><h1>All Django practical questions — interactive &amp; reveal-on-press</h1><p class="lead">All 5 exam practicals in one place: <b>Medical Store Inventory</b>, <b>Cookie Theme Switcher</b>, <b>Timed Session Exam</b>, <b>Library Book Management (A2)</b>, and the <b>8-task Restaurant Dashboard</b>. Play with each live simulator first, then press <b>Reveal solution</b>.</p></div><section class="block reveal"><h2 id="blueprint">🧠 Start Here: The Universal 5-File Blueprint (Models → Form → Display)</h2><p><b>Almost every Django practical exam asks the exact same 3 things:</b> create <b>multiple models</b> (linked with <code>ForeignKey</code>), take <b>input using a Form</b>, and <b>display / filter the saved data</b>. Memorize <b>one</b> skeleton and swap only the <mark style="background:rgba(255,204,77,.35);color:inherit;padding:0 5px;border-radius:4px">highlighted words</mark>!</p>
+<div class="bp-flow">
+  <div class="bp-step"><b>1. models.py</b><small>Tables + ForeignKey</small></div><span class="bp-ar">➜</span>
+  <div class="bp-step"><b>2. forms.py</b><small>ModelForm</small></div><span class="bp-ar">➜</span>
+  <div class="bp-step"><b>3. views.py</b><small>Save + ORM query</small></div><span class="bp-ar">➜</span>
+  <div class="bp-step"><b>4. urls.py</b><small>path() + name=</small></div><span class="bp-ar">➜</span>
+  <div class="bp-step"><b>5. templates</b><small>csrf + for loop</small></div>
+</div>
+<div class="callout simple"><div class="ic">💡</div><div><b class="t">The #1 trick for multiple models (never mess up ForeignKey!)</b><p>Ask: <b>"One ___ has many ___."</b> Put the <code>ForeignKey</code> inside the <b>MANY</b> model.<br>
+• One <b>Category</b> has many <b>Medicines</b> → put <code>category = ForeignKey(Category)</code> in <code>Medicine</code>.<br>
+• One <b>Medicine</b> has many <b>Purchases</b> → put <code>medicine = ForeignKey(Medicine)</code> in <code>Purchase</code>.<br>
+• One <b>Restaurant</b> has many <b>Orders</b> → put <code>restaurant = ForeignKey(Restaurant)</code> in <code>Order</code>.</p></div></div>
+<div class="lab bp-lab">
+  <div class="lh"><span>🔄 Click a topic — watch the EXACT SAME skeleton adapt!</span><small>Gold = ONLY words that change</small></div>
+  <div class="lb">
+    <div class="preset-row">
+      <button type="button" data-bp="med">💊 Medical Store</button>
+      <button type="button" data-bp="rest">🍽️ Restaurant</button>
+      <button type="button" data-bp="lib">📚 Library</button>
+      <button type="button" data-bp="clinic">🏥 Clinic</button>
+    </div>
+    <div class="bp-legend"><mark>Highlighted text</mark> = swap these words for your exam question. Everything else stays <b>100% identical</b>!</div>
+    <div class="bp-code-grid"></div>
+  </div>
+</div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="📋 Memorize this cheat sheet: 6 patterns + 6 mark-losers to pass" data-open-label="Hide pass cheat sheet"><span class="rv-t">📋 Memorize this cheat sheet: 6 patterns + 6 mark-losers to pass</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><table class="t"><tr><th>What the exam asks</th><th>The 1–3 lines you write</th></tr><tr><td>Link Model B to Model A</td><td><code>a = models.ForeignKey(A, on_delete=models.CASCADE, related_name='bs')</code></td></tr><tr><td>Read parent field from child</td><td><code>item.category.name</code> (in HTML) · <code>filter(category__name='Fever')</code> (in Python)</td></tr><tr><td>Add a form for a model</td><td><code>class XForm(forms.ModelForm): class Meta: model = X; fields = '__all__'</code></td></tr><tr><td>Reject bad input (negative / dup)</td><td><code>def clean_price(self):</code> → check → <code>raise forms.ValidationError('...')</code> → <code>return v</code></td></tr><tr><td>Save &amp; show list (PRG)</td><td><code>if form.is_valid(): form.save(); return redirect('list_name')</code></td></tr><tr><td>Display filtered report</td><td><code>X.objects.filter(qty__lte=10)</code> or <code>filter(expiry_date__lt=timezone.localdate())</code></td></tr><tr><td>Auto-update stock on purchase</td><td><code>X.objects.filter(pk=p.item_id).update(qty=F('qty') + p.qty_purchased)</code></td></tr><tr><td>Upload an image</td><td>HTML: <code>enctype='multipart/form-data'</code> · View: <code>XForm(request.POST, request.FILES)</code></td></tr></table><h3>✅ Before finishing on paper, check these 6 mark-losers</h3><label class="check"><input type="checkbox" data-ck="bp-1"><span>App added to <code>INSTALLED_APPS</code> in <code>settings.py</code>?</span></label>
+<label class="check"><input type="checkbox" data-ck="bp-2"><span>Wrote <code>python manage.py makemigrations</code> &amp; <code>python manage.py migrate</code>?</span></label>
+<label class="check"><input type="checkbox" data-ck="bp-3"><span>Every POST <code>&lt;form&gt;</code> has <code>{% csrf_token %}</code> inside it?</span></label>
+<label class="check"><input type="checkbox" data-ck="bp-4"><span>Every view ends with <code>return render(...)</code> or <code>return redirect(...)</code>?</span></label>
+<label class="check"><input type="checkbox" data-ck="bp-5"><span>Exact same field names in <code>models.py</code>, <code>views.py</code>, and HTML <code>{{ x.field }}</code>?</span></label>
+<label class="check"><input type="checkbox" data-ck="bp-6"><span><code>{{ variable }}</code> to print, <code>{% tag %}</code> for <code>for / if / url / csrf_token</code>?</span></label></div></div></section><section class="block reveal"><h2 id="map">🗺️ What is inside this page</h2><div class="grid"><div class="card"><div class="em">💊</div><h3>Q1: Medical Store</h3><p>Live stock simulator (<code>F()</code> + <code>atomic</code> + expiry block + ORM reports).</p></div><div class="card"><div class="em">🌗</div><h3>Q2: Cookie Theme</h3><p>Live mini browser + animated <code>POST → 302 Set-Cookie → GET</code> HTTP log.</p></div><div class="card"><div class="em">⏱️</div><h3>Q3: Session Exam</h3><p>Live server session vault vs cookie + time scrubber (<code>200/302/403/405</code>).</p></div><div class="card"><div class="em">📚</div><h3>Q4: Library Books (A2)</h3><p>Live ISBN + file checker + animated <code>ImageOps.fit(300, 400)</code> cropper.</p></div><div class="card"><div class="em">🍽️</div><h3>Q5: Restaurant (8 tasks)</h3><p>Full tested Django app, task→ORM mapper, follow-ups &amp; 90-min timer.</p></div></div></section><section class="block reveal"><h2 id="medical-store">💊 Q1. Medical Store Inventory Application</h2><div class="callout paper"><div class="ic">📝</div><div><b class="t">Question (clean exam format)</b><p>Models: <b>MedicineCategory</b> (<code>category_name</code>) · <b>Medicine</b> (<code>medicine_name, medicine_code, category FK, price, available_quantity, expiry_date, is_available_for_sale</code>) · <b>Purchase</b> (<code>medicine FK, quantity_purchased, purchased_date, supplier_name</code>).</p>
+<p><b>A)</b> Forms &amp; views to add medicines, record purchases, and display medicines with category, price, quantity, and expiry date.<br>
+<b>B)</b> Auto-update stock on purchase, build <b>ORM reports</b> for low-stock and expired medicines, prevent negative prices/quantities, and block expired medicines from being marked available for sale.</p></div></div><div class="lab med-sim">
+<div class="lh"><span>🧪 Live Medical Store Simulator</span><small>Try +10 Purchase, Mark Sale on Expired, and ORM Report filters</small></div>
+<div class="lb">
+  <div class="preset-row">
+    <button type="button" class="on" data-mf="all">All medicines</button>
+    <button type="button" data-mf="low">Low-Stock Report (qty ≤ 10)</button>
+    <button type="button" data-mf="exp">Expired Report (&lt; today)</button>
+  </div>
+  <table class="med-table"><thead><tr><th>Medicine</th><th>Category</th><th>Price</th><th>Qty</th><th>Expiry</th><th>For Sale</th><th>Actions</th></tr></thead><tbody></tbody></table>
+  <div class="med-toast">Click <b>+10 Purchase</b> or a report button to see the Django ORM logic run!</div>
+</div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal full Medical Store solution (models, forms, views, URLs, templates)" data-open-label="Hide Medical Store solution"><span class="rv-t">Press to reveal full Medical Store solution (models, forms, views, URLs, templates)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="inventory/models.py"><pre class="code" data-lang="python">from decimal import Decimal
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
+from django.db import models
+from django.utils import timezone
+
+
+class MedicineCategory(models.Model):
+    category_name = models.CharField(max_length=100, unique=True)
+
+    def __str__(self):
+        return self.category_name
+
+
+class Medicine(models.Model):
+    medicine_name = models.CharField(max_length=150)
+    medicine_code = models.CharField(max_length=30, unique=True)
+    category = models.ForeignKey(
+        MedicineCategory, on_delete=models.CASCADE, related_name=&quot;medicines&quot;
+    )
+    price = models.DecimalField(
+        max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal(&quot;0.00&quot;))]
+    )
+    available_quantity = models.PositiveIntegerField(
+        default=0, validators=[MinValueValidator(0)]
+    )
+    expiry_date = models.DateField()
+    is_available_for_sale = models.BooleanField(default=True)
+
+    def clean(self):
+        super().clean()
+        if self.price is not None and self.price &lt; 0:
+            raise ValidationError({&quot;price&quot;: &quot;Price cannot be negative.&quot;})
+        if self.available_quantity is not None and self.available_quantity &lt; 0:
+            raise ValidationError({&quot;available_quantity&quot;: &quot;Quantity cannot be negative.&quot;})
+        if self.expiry_date and self.expiry_date &lt; timezone.localdate() and self.is_available_for_sale:
+            raise ValidationError(
+                {&quot;is_available_for_sale&quot;: &quot;Expired medicines cannot be marked available for sale.&quot;}
+            )
+
+    def __str__(self):
+        return f&quot;{self.medicine_name} ({self.medicine_code})&quot;
+
+
+class Purchase(models.Model):
+    medicine = models.ForeignKey(
+        Medicine, on_delete=models.CASCADE, related_name=&quot;purchases&quot;
+    )
+    quantity_purchased = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    purchased_date = models.DateField(default=timezone.localdate)
+    supplier_name = models.CharField(max_length=150)
+
+    def __str__(self):
+        return f&quot;{self.medicine.medicine_code} +{self.quantity_purchased}&quot; </pre></div><div class="tab-pane" data-title="inventory/forms.py"><pre class="code" data-lang="python">from django import forms
+from django.utils import timezone
+from .models import Medicine, Purchase
+
+
+class MedicineForm(forms.ModelForm):
+    class Meta:
+        model = Medicine
+        fields = [
+            &quot;medicine_name&quot;, &quot;medicine_code&quot;, &quot;category&quot;, &quot;price&quot;,
+            &quot;available_quantity&quot;, &quot;expiry_date&quot;, &quot;is_available_for_sale&quot;,
+        ]
+        widgets = {&quot;expiry_date&quot;: forms.DateInput(attrs={&quot;type&quot;: &quot;date&quot;})}
+
+    def clean_price(self):
+        price = self.cleaned_data[&quot;price&quot;]
+        if price &lt; 0:
+            raise forms.ValidationError(&quot;Price cannot be negative.&quot;)
+        return price
+
+    def clean_available_quantity(self):
+        qty = self.cleaned_data[&quot;available_quantity&quot;]
+        if qty &lt; 0:
+            raise forms.ValidationError(&quot;Available quantity cannot be negative.&quot;)
+        return qty
+
+    def clean(self):
+        cleaned = super().clean()
+        expiry = cleaned.get(&quot;expiry_date&quot;)
+        for_sale = cleaned.get(&quot;is_available_for_sale&quot;)
+        if expiry and expiry &lt; timezone.localdate() and for_sale:
+            self.add_error(
+                &quot;is_available_for_sale&quot;,
+                &quot;Expired medicines cannot be marked as available for sale.&quot;,
+            )
+        return cleaned
+
+
+class PurchaseForm(forms.ModelForm):
+    class Meta:
+        model = Purchase
+        fields = [&quot;medicine&quot;, &quot;quantity_purchased&quot;, &quot;purchased_date&quot;, &quot;supplier_name&quot;]
+        widgets = {&quot;purchased_date&quot;: forms.DateInput(attrs={&quot;type&quot;: &quot;date&quot;})}
+
+    def clean_quantity_purchased(self):
+        qty = self.cleaned_data[&quot;quantity_purchased&quot;]
+        if qty &lt;= 0:
+            raise forms.ValidationError(&quot;Purchased quantity must be at least 1.&quot;)
+        return qty</pre></div><div class="tab-pane" data-title="inventory/views.py"><pre class="code" data-lang="python">from django.db import transaction
+from django.db.models import F
+from django.shortcuts import redirect, render
+from django.utils import timezone
+from .forms import MedicineForm, PurchaseForm
+from .models import Medicine
+
+LOW_STOCK_THRESHOLD = 10
+
+
+def medicine_list(request):
+    medicines = Medicine.objects.select_related(&quot;category&quot;).order_by(&quot;medicine_name&quot;)
+    return render(request, &quot;inventory/medicine_list.html&quot;, {
+        &quot;medicines&quot;: medicines, &quot;today&quot;: timezone.localdate(),
+    })
+
+
+def add_medicine(request):
+    form = MedicineForm(request.POST or None)
+    if request.method == &quot;POST&quot; and form.is_valid():
+        form.save()
+        return redirect(&quot;medicine_list&quot;)
+    return render(request, &quot;inventory/add_medicine.html&quot;, {&quot;form&quot;: form})
+
+
+def record_purchase(request):
+    form = PurchaseForm(request.POST or None)
+    if request.method == &quot;POST&quot; and form.is_valid():
+        with transaction.atomic():
+            purchase = form.save()
+            Medicine.objects.filter(pk=purchase.medicine_id).update(
+                available_quantity=F(&quot;available_quantity&quot;) + purchase.quantity_purchased
+            )
+        return redirect(&quot;medicine_list&quot;)
+    return render(request, &quot;inventory/record_purchase.html&quot;, {&quot;form&quot;: form})
+
+
+def reports(request):
+    today = timezone.localdate()
+    low_stock = (
+        Medicine.objects.select_related(&quot;category&quot;)
+        .filter(available_quantity__lte=LOW_STOCK_THRESHOLD)
+        .order_by(&quot;available_quantity&quot;)
+    )
+    expired = (
+        Medicine.objects.select_related(&quot;category&quot;)
+        .filter(expiry_date__lt=today)
+        .order_by(&quot;expiry_date&quot;)
+    )
+    return render(request, &quot;inventory/reports.html&quot;, {
+        &quot;low_stock&quot;: low_stock, &quot;expired&quot;: expired,
+        &quot;threshold&quot;: LOW_STOCK_THRESHOLD, &quot;today&quot;: today,
+    })</pre></div><div class="tab-pane" data-title="urls.py &amp; templates"><pre class="code" data-lang="python"># inventory/urls.py
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path(&quot;&quot;, views.medicine_list, name=&quot;medicine_list&quot;),
+    path(&quot;medicines/add/&quot;, views.add_medicine, name=&quot;add_medicine&quot;),
+    path(&quot;purchases/add/&quot;, views.record_purchase, name=&quot;record_purchase&quot;),
+    path(&quot;reports/&quot;, views.reports, name=&quot;reports&quot;),
+]</pre><pre class="code" data-lang="django">&lt;!-- medicine_list.html --&gt;
+&lt;a href=&quot;{% url &#x27;add_medicine&#x27; %}&quot;&gt;Add Medicine&lt;/a&gt; |
+&lt;a href=&quot;{% url &#x27;record_purchase&#x27; %}&quot;&gt;Record Purchase&lt;/a&gt; |
+&lt;a href=&quot;{% url &#x27;reports&#x27; %}&quot;&gt;Reports&lt;/a&gt;
+&lt;table&gt;
+  {% for m in medicines %}
+  &lt;tr&gt;
+    &lt;td&gt;{{ m.medicine_name }}&lt;/td&gt;&lt;td&gt;{{ m.category.category_name }}&lt;/td&gt;
+    &lt;td&gt;{{ m.price }}&lt;/td&gt;&lt;td&gt;{{ m.available_quantity }}&lt;/td&gt;&lt;td&gt;{{ m.expiry_date }}&lt;/td&gt;
+    &lt;td&gt;{% if m.expiry_date &lt; today %}Expired{% elif m.is_available_for_sale %}Yes{% else %}No{% endif %}&lt;/td&gt;
+  &lt;/tr&gt;
+  {% endfor %}
+&lt;/table&gt;
+
+&lt;!-- add_medicine.html / record_purchase.html --&gt;
+&lt;form method=&quot;post&quot;&gt;{% csrf_token %}{{ form.as_p }}&lt;button&gt;Save&lt;/button&gt;&lt;/form&gt;</pre></div></div><div class="callout tip"><div class="ic">🎯</div><div><b class="t">Viva highlight: atomic stock update</b><p><code>with transaction.atomic():</code> ensures purchase save + stock update either both succeed or both roll back. <code>F('available_quantity') + qty</code> updates safely inside SQL without race conditions.</p></div></div></div></div></section><section class="block reveal"><h2 id="cookie-theme">🌗 Q2. Theme Switcher Using Cookies (30 days)</h2><div class="callout paper"><div class="ic">📝</div><div><b class="t">Likely exam question</b><p>Build a Django page (app: <code>news</code>) that lets a user switch between <b>Light</b> and <b>Dark</b> mode via a CSRF-protected POST form, stores the choice in a <code>theme</code> cookie for <b>30 days</b>, validates only <code>light</code>/<code>dark</code>, and defaults to <code>light</code> when missing or invalid.</p></div></div><div class="lab cookie-sim">
+<div class="lh"><span>🌐 Live Cookie + HTTP PRG Simulator</span><small>Watch the real POST → 302 Set-Cookie → GET cycle</small></div>
+<div class="lb">
+  <div class="cookie-grid">
+    <div>
+      <div class="mini-browser m-light">
+        <div class="mb-bar"><span>http://127.0.0.1:8000/</span><span>GET 200</span></div>
+        <div class="mb-page">
+          <h3 style="margin:0 0 6px">News</h3>
+          <p style="margin:0 0 12px">Current theme: <b class="mb-theme">light</b></p>
+          <button type="button" class="btn small ghost" data-theme-pick="light">☀️ Light mode</button>
+          <button type="button" class="btn small" data-theme-pick="dark">🌙 Dark mode</button>
+        </div>
+      </div>
+      <div class="cookie-jar"></div>
+      <p style="margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn small ghost sim-refresh">↻ Refresh page</button>
+        <button type="button" class="btn small ghost sim-clear">✕ Clear cookies</button>
+      </p>
+    </div>
+    <div><div class="mini" style="margin-bottom:4px"><b>Network trace</b></div><div class="http-log"><div class="hl-line" style="color:#93c5fd">Click Light mode or Dark mode to watch the HTTP cycle…</div></div></div>
+  </div>
+</div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal both solutions (Option A screenshots + Option B change_theme)" data-open-label="Hide Cookie Theme solution"><span class="rv-t">Press to reveal both solutions (Option A screenshots + Option B change_theme)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="Option A: Two-view PRG (screenshots)"><pre class="code" data-lang="python"># news/views.py
+from django.http import HttpResponseBadRequest
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
+
+themes = {&quot;dark&quot;, &quot;light&quot;}
+theme_cookie_age = 30 * 24 * 60 * 60  # 30 days = 2,592,000 s
+
+
+def home(request):
+    theme = request.COOKIES.get(&quot;theme&quot;, &quot;light&quot;)
+    if theme not in themes:
+        theme = &quot;light&quot;
+    return render(request, &quot;news/home.html&quot;, {&quot;theme&quot;: theme})
+
+
+@require_POST
+def set_theme(request):
+    theme = request.POST.get(&quot;theme&quot;)
+    if theme not in themes:
+        return HttpResponseBadRequest(&quot;Theme must be &#x27;dark&#x27; or &#x27;light&#x27;.&quot;)
+
+    response = redirect(&quot;news:home&quot;)
+    response.set_cookie(&quot;theme&quot;, theme, max_age=theme_cookie_age)
+    return response</pre><pre class="code" data-lang="django">&lt;!-- news/templates/news/home.html --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+  &lt;title&gt;News&lt;/title&gt;
+  &lt;style&gt;
+    body.light { background: white; color: black; }
+    body.dark { background: #222; color: white; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body class=&quot;{{ theme }}&quot;&gt;
+  &lt;h1&gt;News&lt;/h1&gt;
+  &lt;p&gt;Current theme: {{ theme }}&lt;/p&gt;
+  &lt;form method=&quot;POST&quot; action=&quot;{% url &#x27;news:set_theme&#x27; %}&quot;&gt;
+    {% csrf_token %}
+    &lt;button type=&quot;submit&quot; name=&quot;theme&quot; value=&quot;light&quot;&gt;Light mode&lt;/button&gt;
+    &lt;button type=&quot;submit&quot; name=&quot;theme&quot; value=&quot;dark&quot;&gt;Dark mode&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre><pre class="code" data-lang="python"># news/urls.py
+from django.urls import path
+from . import views
+
+app_name = &quot;news&quot;
+urlpatterns = [
+    path(&quot;&quot;, views.home, name=&quot;home&quot;),
+    path(&quot;set-theme/&quot;, views.set_theme, name=&quot;set_theme&quot;),
+]</pre></div><div class="tab-pane" data-title="Option B: Single-view change_theme"><pre class="code" data-lang="python">from django.shortcuts import render
+
+
+def change_theme(request):
+    if request.method == &quot;POST&quot;:
+        theme = request.POST.get(&quot;theme&quot;)
+        if theme in [&quot;light&quot;, &quot;dark&quot;]:
+            response = render(request, &quot;theme.html&quot;, {&quot;theme&quot;: theme})
+            response.set_cookie(&quot;theme&quot;, theme, max_age=30 * 24 * 60 * 60)
+            return response
+
+    theme = request.COOKIES.get(&quot;theme&quot;, &quot;light&quot;)
+    if theme not in [&quot;light&quot;, &quot;dark&quot;]:
+        theme = &quot;light&quot;
+    return render(request, &quot;theme.html&quot;, {&quot;theme&quot;: theme})</pre><div class="callout warn"><div class="ic">⚠️</div><div><b class="t">Paper typo fixed</b><p>Your pasted snippet was missing the final closing <code>)</code> on <code>render(request, 'theme.html', {'theme': theme})</code> — fixed above!</p></div></div></div></div></div></div></section><section class="block reveal"><h2 id="session-exam">⏱️ Q3. Timed Online Exam Using Sessions</h2><div class="callout paper"><div class="ic">📝</div><div><b class="t">Likely exam question</b><p>Build an online exam module (app: <code>student</code>) storing <code>exam_started_at</code> in <b>Django sessions</b> with a <b>4-hour (240 min)</b> expiry. Redirect unstarted users to start; return <b>403 Forbidden</b> once expired on both exam view and submit view; return <b>405 Method Not Allowed</b> if submit is called with GET.</p></div></div><div class="lab session-sim">
+<div class="lh"><span>🔐 Live Session Vault &amp; Timer Simulator</span><small>Why students can't cheat the clock</small></div>
+<div class="lb">
+  <div class="vault-grid">
+    <div class="vault v-server"></div>
+    <div class="vault v-browser"></div>
+  </div>
+  <label style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0">
+    <b>Simulate clock:</b>
+    <input type="range" class="sim-time" min="0" max="260" value="0" style="flex:1;min-width:160px;accent-color:var(--accent)">
+    <span class="sim-time-lbl mini">0 min elapsed (240 min left)</span>
+  </label>
+  <div class="preset-row">
+    <button type="button" class="ss-start">1. GET /start/</button>
+    <button type="button" class="ss-open">2. GET /exam/</button>
+    <button type="button" class="ss-post">3. POST /submit/</button>
+    <button type="button" class="bad-btn ss-get">4. GET /submit/ (wrong method)</button>
+    <button type="button" class="ss-reset">Reset</button>
+  </div>
+  <div class="med-toast sim-resp">Click <b>1. GET /start/</b> (or try clicking 2 / 3 / 4 before starting!)</div>
+</div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal full Session Exam solution (views.py + exam.html + urls.py)" data-open-label="Hide Session Exam solution"><span class="rv-t">Press to reveal full Session Exam solution (views.py + exam.html + urls.py)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="student/views.py"><pre class="code" data-lang="python">from django.http import HttpResponse, HttpResponseForbidden
+from django.shortcuts import redirect, render
+from django.utils import timezone
+
+EXAM_DURATION_SECONDS = 240 * 60  # 4 hours = 14,400 seconds
+
+
+def _remaining_exam_seconds(request):
+    started_at = request.session.get(&quot;exam_started_at&quot;)
+    if started_at is None:
+        return None
+    return started_at + EXAM_DURATION_SECONDS - timezone.now().timestamp()
+
+
+def start_exam(request):
+    if &quot;exam_started_at&quot; not in request.session:
+        request.session[&quot;exam_started_at&quot;] = timezone.now().timestamp()
+        request.session.set_expiry(EXAM_DURATION_SECONDS)
+    return redirect(&quot;exam&quot;)
+
+
+def exam(request):
+    remaining_seconds = _remaining_exam_seconds(request)
+    if remaining_seconds is None:
+        return redirect(&quot;exam_start&quot;)
+    if remaining_seconds &lt;= 0:
+        return HttpResponseForbidden(&quot;Exam time has expired.&quot;)
+    return render(request, &quot;student/exam.html&quot;)
+
+
+def submit_exam(request):
+    if request.method != &quot;POST&quot;:
+        return HttpResponse(&quot;Method not allowed.&quot;, status=405)
+
+    remaining_seconds = _remaining_exam_seconds(request)
+    if remaining_seconds is None:
+        return redirect(&quot;exam_start&quot;)
+    if remaining_seconds &lt;= 0:
+        return HttpResponseForbidden(&quot;Exam time has expired. Submission was rejected.&quot;)
+
+    return HttpResponse(&quot;Exam submitted successfully.&quot;)</pre></div><div class="tab-pane" data-title="exam.html &amp; urls.py"><pre class="code" data-lang="django">&lt;!-- student/templates/student/exam.html --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+  &lt;title&gt;Online Exam&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Online Exam&lt;/h1&gt;
+  &lt;form method=&quot;POST&quot; action=&quot;{% url &#x27;exam_submit&#x27; %}&quot;&gt;
+    {% csrf_token %}
+    &lt;label for=&quot;answer&quot;&gt;Answer&lt;/label&gt;
+    &lt;textarea id=&quot;answer&quot; name=&quot;answer&quot; required&gt;&lt;/textarea&gt;
+    &lt;button type=&quot;submit&quot;&gt;Submit Exam&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre><pre class="code" data-lang="python"># student/urls.py
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path(&quot;start/&quot;, views.start_exam, name=&quot;exam_start&quot;),
+    path(&quot;exam/&quot;, views.exam, name=&quot;exam&quot;),
+    path(&quot;submit/&quot;, views.submit_exam, name=&quot;exam_submit&quot;),
+]</pre></div></div><div class="callout tip"><div class="ic">🎯</div><div><b class="t">Paper & viva notes</b><p>Skipped unused imports (<code>Http404</code>, <code>HttpRequest</code>, <code>escape</code>, <code>StudentForm</code>). Check <code>if "exam_started_at" not in request.session:</code> stops timer resets. Remember <code>migrate</code> creates <code>django_session</code>.</p></div></div></div></div></section><section class="block reveal"><h2 id="library-books">📚 Q4. Library Book Management System (Assignment 2)</h2><div class="callout paper"><div class="ic">📝</div><div><b class="t">Questions (a) &amp; (b)</b><p><b>(a)</b> Add books with <code>title</code>, <code>author</code>, <code>isbn</code> (<b>unique</b> with clear validation error), and <code>publication_year</code>.<br><b>(b)</b> Upload a cover image accepting only <b>JPG, JPEG, PNG</b>, max <b>2 MB</b>, auto-resized to <b>300 × 400 px</b> keeping proportions (<code>ImageOps.fit</code>).</p></div></div><div class="lab lib-sim">
+<div class="lh"><span>🖼️ Live ISBN + Upload + ImageOps.fit(300, 400) Simulator</span><small>Watch proportional cropping — NO stretching!</small></div>
+<div class="lb">
+  <p class="mini" style="margin:0 0 6px"><b>Test ISBN</b> (existing DB ISBN: <code>9780132350884</code>)</p>
+  <div class="preset-row">
+    <button type="button" data-isbn="978-0-596-52068-7">Valid 13-digit (hyphens)</button>
+    <button type="button" data-isbn="0132350882">Valid 10-digit</button>
+    <button type="button" class="bad-btn" data-isbn="9780132350884">Duplicate ISBN</button>
+    <button type="button" class="bad-btn" data-isbn="12345">Invalid (5 digits)</button>
+  </div>
+  <p class="mini" style="margin:8px 0 6px"><b>Test Cover Image Upload</b></p>
+  <div class="preset-row">
+    <button type="button" data-file="cover.jpg|1.2|1200|800">Wide JPG (1200×800, 1.2 MB)</button>
+    <button type="button" data-file="tall.png|0.9|600|1400">Tall PNG (600×1400, 0.9 MB)</button>
+    <button type="button" class="bad-btn" data-file="notes.pdf|0.4|800|800">PDF (0.4 MB)</button>
+    <button type="button" class="bad-btn" data-file="huge.png|3.4|1200|1200">Oversized PNG (3.4 MB)</button>
+  </div>
+  <div class="med-toast lib-out"></div>
+  <div class="crop-stage">
+    <div><div class="mini" style="text-align:center;margin-bottom:4px">Original (gold box = crop area)</div><div class="crop-src" style="width:120px;height:80px"><div class="crop-window" style="width:60px;height:80px"></div></div></div>
+    <div class="crop-arrow">➜</div>
+    <div><div class="mini" style="text-align:center;margin-bottom:4px">Saved output</div><div class="crop-dst"><span class="dst-lbl">300×400 px<br>(no stretch!)</span></div></div>
+  </div>
+</div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal complete Assignment 2 solution (setup, code, tests &amp; summary)" data-open-label="Hide Library Book Management solution"><span class="rv-t">Press to reveal complete Assignment 2 solution (setup, code, tests &amp; summary)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><pre class="code" data-lang="bash">pip install django pillow
+django-admin startproject librarysite
+cd librarysite
+python manage.py startapp books</pre><div class="tabs"><div class="tab-pane" data-title="settings.py &amp; structure"><pre class="code" data-lang="text">librarysite/
+├── manage.py
+├── librarysite/ (settings.py, urls.py)
+└── books/
+    ├── models.py, forms.py, views.py, urls.py
+    └── templates/books/ (add_book.html, book_list.html)</pre><pre class="code" data-lang="python">INSTALLED_APPS = [
+    &#x27;django.contrib.admin&#x27;, &#x27;django.contrib.auth&#x27;,
+    &#x27;django.contrib.contenttypes&#x27;, &#x27;django.contrib.sessions&#x27;,
+    &#x27;django.contrib.messages&#x27;, &#x27;django.contrib.staticfiles&#x27;,
+    &#x27;books&#x27;,
+]
+
+import os
+MEDIA_URL = &#x27;/media/&#x27;
+MEDIA_ROOT = os.path.join(BASE_DIR, &#x27;media&#x27;)</pre></div><div class="tab-pane" data-title="books/models.py"><pre class="code" data-lang="python">from django.db import models
+from PIL import Image, ImageOps
+
+
+class Book(models.Model):
+    title = models.CharField(max_length=200)
+    author = models.CharField(max_length=150)
+    isbn = models.CharField(max_length=13, unique=True)
+    publication_year = models.PositiveIntegerField()
+    cover_image = models.ImageField(upload_to=&#x27;book_covers/&#x27;, blank=True, null=True)
+
+    def __str__(self):
+        return self.title
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        if self.cover_image:
+            image_path = self.cover_image.path
+            with Image.open(image_path) as img:
+                image_format = img.format
+                img = ImageOps.fit(img, (300, 400), method=Image.Resampling.LANCZOS)
+                if image_format == &#x27;JPEG&#x27;:
+                    img = img.convert(&#x27;RGB&#x27;)
+                img.save(image_path, format=image_format)</pre></div><div class="tab-pane" data-title="books/forms.py"><pre class="code" data-lang="python">import os
+from django import forms
+from .models import Book
+
+
+class BookForm(forms.ModelForm):
+    class Meta:
+        model = Book
+        fields = [&#x27;title&#x27;, &#x27;author&#x27;, &#x27;isbn&#x27;, &#x27;publication_year&#x27;, &#x27;cover_image&#x27;]
+
+    def clean_isbn(self):
+        isbn = self.cleaned_data[&#x27;isbn&#x27;].replace(&#x27;-&#x27;, &#x27;&#x27;).strip()
+        if not isbn.isdigit() or len(isbn) not in (10, 13):
+            raise forms.ValidationError(&quot;Enter a valid 10-digit or 13-digit ISBN.&quot;)
+        existing = Book.objects.filter(isbn=isbn)
+        if self.instance.pk:
+            existing = existing.exclude(pk=self.instance.pk)
+        if existing.exists():
+            raise forms.ValidationError(&quot;A book with this ISBN already exists.&quot;)
+        return isbn
+
+    def clean_cover_image(self):
+        image = self.cleaned_data.get(&#x27;cover_image&#x27;)
+        if image:
+            extension = os.path.splitext(image.name)[1].lower()
+            if extension not in [&#x27;.jpg&#x27;, &#x27;.jpeg&#x27;, &#x27;.png&#x27;]:
+                raise forms.ValidationError(&quot;Only JPG, JPEG and PNG images are allowed.&quot;)
+            if not image.content_type.startswith(&#x27;image/&#x27;):
+                raise forms.ValidationError(&quot;The uploaded file is not an image.&quot;)
+            if image.size &gt; 2 * 1024 * 1024:
+                raise forms.ValidationError(&quot;Image size must be under 2 MB.&quot;)
+        return image</pre></div><div class="tab-pane" data-title="views, templates &amp; URLs"><pre class="code" data-lang="python"># books/views.py
+from django.shortcuts import render, redirect
+from .forms import BookForm
+from .models import Book
+
+def add_book(request):
+    if request.method == &#x27;POST&#x27;:
+        form = BookForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return redirect(&#x27;book_list&#x27;)
+    else:
+        form = BookForm()
+    return render(request, &#x27;books/add_book.html&#x27;, {&#x27;form&#x27;: form})
+
+def book_list(request):
+    return render(request, &#x27;books/book_list.html&#x27;, {&#x27;books&#x27;: Book.objects.all().order_by(&#x27;title&#x27;)})
+
+# books/urls.py
+from django.urls import path
+from . import views
+urlpatterns = [path(&#x27;&#x27;, views.book_list, name=&#x27;book_list&#x27;), path(&#x27;add/&#x27;, views.add_book, name=&#x27;add_book&#x27;)]
+
+# librarysite/urls.py
+from django.contrib import admin
+from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
+urlpatterns = [path(&#x27;admin/&#x27;, admin.site.urls), path(&#x27;&#x27;, include(&#x27;books.urls&#x27;))]
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)</pre><pre class="code" data-lang="django">&lt;!-- add_book.html --&gt;
+&lt;h2&gt;Add a New Book&lt;/h2&gt;
+&lt;form method=&quot;post&quot; enctype=&quot;multipart/form-data&quot;&gt;
+  {% csrf_token %}{{ form.as_p }}&lt;button type=&quot;submit&quot;&gt;Save Book&lt;/button&gt;
+&lt;/form&gt;
+&lt;p&gt;&lt;a href=&quot;{% url &#x27;book_list&#x27; %}&quot;&gt;View all books&lt;/a&gt;&lt;/p&gt;
+
+&lt;!-- book_list.html --&gt;
+&lt;h2&gt;Library Book List&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;{% url &#x27;add_book&#x27; %}&quot;&gt;Add another book&lt;/a&gt;&lt;/p&gt;
+{% for book in books %}
+  &lt;div&gt;
+    &lt;h3&gt;{{ book.title }}&lt;/h3&gt;
+    &lt;p&gt;{{ book.author }} | ISBN: {{ book.isbn }} | {{ book.publication_year }}&lt;/p&gt;
+    {% if book.cover_image %}
+      &lt;img src=&quot;{{ book.cover_image.url }}&quot; width=&quot;150&quot; height=&quot;200&quot; alt=&quot;Cover of {{ book.title }}&quot;&gt;
+    {% endif %}
+  &lt;/div&gt;&lt;hr&gt;
+{% empty %}&lt;p&gt;No books have been added yet.&lt;/p&gt;{% endfor %}</pre></div></div><pre class="code" data-lang="bash">python manage.py makemigrations
+python manage.py migrate
+python manage.py runserver</pre><table class="t"><tr><th>Test</th><th>Expected Result</th></tr><tr><td>Valid ISBN on <code>/add/</code></td><td>Saved &amp; redirected to book list.</td></tr><tr><td>Duplicate ISBN</td><td>Error: A book with this ISBN already exists.</td></tr><tr><td>Invalid ISBN</td><td>Error asking for a 10-digit or 13-digit ISBN.</td></tr><tr><td>JPG/PNG under 2 MB</td><td>Saved in <code>media/book_covers/</code> &amp; resized to 300×400 px.</td></tr><tr><td>PDF/TXT upload</td><td>Error: only JPG, JPEG and PNG images are allowed.</td></tr><tr><td>Image &gt; 2 MB</td><td>Error: image size must be under 2 MB.</td></tr></table></div></div></section><section class="block reveal"><h2 id="restaurant">🍽️ Q5. Restaurant Orders Dashboard (8 tasks — tested project)</h2><table class="t"><tr><th>#</th><th>Task</th><th>Django ORM / View pattern</th></tr><tr><td>1</td><td>Top 3 restaurants</td><td><code>.exclude(status='Cancelled').values('restaurant__name').annotate(revenue=Sum('amount')).order_by('-revenue')[:3]</code></td></tr><tr><td>2</td><td>Min amount filter</td><td><code>request.GET.get('min')</code> + <code>filter(amount__gte=min)</code></td></tr><tr><td>3</td><td>Most popular food</td><td><code>values('food_item').annotate(total_qty=Sum('quantity')).order_by('-total_qty').first()</code></td></tr><tr><td>4</td><td>% cancelled</td><td>two <code>count()</code> calls + division</td></tr><tr><td>5</td><td>City-wise sales</td><td>group by <code>restaurant__city</code>; bar width via HTML div</td></tr><tr><td>6</td><td>Customer history</td><td><code>customer/&lt;int:id&gt;/</code> + <code>customer.orders.all()</code></td></tr><tr><td>7</td><td>Export CSV</td><td><code>HttpResponse(content_type='text/csv')</code> + <code>csv.writer</code></td></tr><tr><td>8</td><td>Add new order</td><td><code>ModelForm</code> + POST → <code>save()</code> → redirect</td></tr></table><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal full tested Restaurant project code + follow-ups" data-open-label="Hide Restaurant project code"><span class="rv-t">Press to reveal full tested Restaurant project code + follow-ups</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="models.py"><pre class="code" data-lang="python">from datetime import date
+
+from django.db import models
+
+
+class Restaurant(models.Model):
+    name = models.CharField(max_length=100)
+    city = models.CharField(max_length=50)
+
+    def __str__(self):
+        return self.name
+
+
+class Customer(models.Model):
+    name = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.name
+
+
+class Order(models.Model):
+    STATUS_CHOICES = [(&quot;Delivered&quot;, &quot;Delivered&quot;), (&quot;Cancelled&quot;, &quot;Cancelled&quot;)]
+
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name=&quot;orders&quot;)
+    restaurant = models.ForeignKey(Restaurant, on_delete=models.CASCADE, related_name=&quot;orders&quot;)
+    food_item = models.CharField(max_length=100)
+    quantity = models.PositiveIntegerField(default=1)
+    amount = models.PositiveIntegerField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=&quot;Delivered&quot;)
+    order_date = models.DateField(default=date.today)
+
+    def __str__(self):
+        return f&quot;Order {self.id}: {self.customer} - {self.food_item}&quot;</pre></div><div class="tab-pane" data-title="admin.py"><pre class="code" data-lang="python">from django.contrib import admin
+
+from .models import Customer, Order, Restaurant
+
+admin.site.register(Restaurant)
+admin.site.register(Customer)
+
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = (&quot;id&quot;, &quot;customer&quot;, &quot;restaurant&quot;, &quot;food_item&quot;, &quot;amount&quot;, &quot;status&quot;)
+    list_filter = (&quot;status&quot;, &quot;restaurant&quot;)
+    search_fields = (&quot;customer__name&quot;, &quot;food_item&quot;)</pre></div><div class="tab-pane" data-title="forms.py"><pre class="code" data-lang="python">from django import forms
+
+from .models import Order
+
+
+class OrderForm(forms.ModelForm):
+    class Meta:
+        model = Order
+        fields = [&quot;customer&quot;, &quot;restaurant&quot;, &quot;food_item&quot;, &quot;quantity&quot;, &quot;amount&quot;, &quot;status&quot;]
+
+    def clean_amount(self):                      # runs automatically for the &quot;amount&quot; field
+        amount = self.cleaned_data[&quot;amount&quot;]
+        if amount &lt;= 0:
+            raise forms.ValidationError(&quot;Amount must be more than 0.&quot;)
+        return amount</pre></div><div class="tab-pane" data-title="urls.py"><pre class="code" data-lang="python"># orders/urls.py
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path(&quot;&quot;, views.dashboard, name=&quot;dashboard&quot;),
+    path(&quot;customer/&lt;int:customer_id&gt;/&quot;, views.customer_history, name=&quot;customer_history&quot;),
+    path(&quot;export/&quot;, views.export_csv, name=&quot;export_csv&quot;),
+    path(&quot;add/&quot;, views.add_order, name=&quot;add_order&quot;),
+]</pre><pre class="code" data-lang="python"># restaurant_site/urls.py
+from django.contrib import admin
+from django.urls import include, path
+
+urlpatterns = [
+    path(&quot;admin/&quot;, admin.site.urls),
+    path(&quot;accounts/&quot;, include(&quot;django.contrib.auth.urls&quot;)),   # gives login/ and logout/ pages
+    path(&quot;&quot;, include(&quot;orders.urls&quot;)),
+]</pre></div><div class="tab-pane" data-title="views.py"><pre class="code" data-lang="python">import csv
+
+from django.contrib.auth.decorators import login_required
+from django.db.models import Sum
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+
+from .forms import OrderForm
+from .models import Customer, Order
+
+
+def get_filtered_orders(request):
+    &quot;&quot;&quot;Task 2: read ?min=300 from the address bar and keep orders with amount &gt;= 300.&quot;&quot;&quot;
+    text = request.GET.get(&quot;min&quot;, &quot;0&quot;)
+    min_amount = int(text) if text.isdigit() else 0
+    orders = Order.objects.filter(amount__gte=min_amount).select_related(&quot;customer&quot;, &quot;restaurant&quot;)
+    return orders, min_amount
+
+
+def dashboard(request):
+    request.session[&quot;visits&quot;] = request.session.get(&quot;visits&quot;, 0) + 1       # sessions demo (Unit VI)
+
+    orders, min_amount = get_filtered_orders(request)                       # Task 2
+    delivered = Order.objects.exclude(status=&quot;Cancelled&quot;)
+
+    top3 = (delivered.values(&quot;restaurant__name&quot;)                            # Task 1
+            .annotate(revenue=Sum(&quot;amount&quot;)).order_by(&quot;-revenue&quot;)[:3])
+
+    popular = (Order.objects.values(&quot;food_item&quot;)                            # Task 3
+               .annotate(total_qty=Sum(&quot;quantity&quot;)).order_by(&quot;-total_qty&quot;).first())
+
+    total = Order.objects.count()                                           # Task 4
+    cancelled = Order.objects.filter(status=&quot;Cancelled&quot;).count()
+    cancelled_pct = round(cancelled / total * 100, 1) if total else 0
+
+    city_sales = list(delivered.values(&quot;restaurant__city&quot;)                  # Task 5
+                      .annotate(sales=Sum(&quot;amount&quot;)).order_by(&quot;-sales&quot;))
+    biggest = city_sales[0][&quot;sales&quot;] if city_sales else 1
+    for row in city_sales:
+        row[&quot;width&quot;] = round(row[&quot;sales&quot;] / biggest * 100)                  # bar length in %
+
+    context = {
+        &quot;top3&quot;: top3, &quot;popular&quot;: popular, &quot;cancelled_pct&quot;: cancelled_pct,
+        &quot;city_sales&quot;: city_sales, &quot;orders&quot;: orders, &quot;min_amount&quot;: min_amount,
+        &quot;customers&quot;: Customer.objects.order_by(&quot;name&quot;),                     # links for Task 6
+        &quot;visits&quot;: request.session[&quot;visits&quot;],
+    }
+    return render(request, &quot;orders/dashboard.html&quot;, context)
+
+
+def customer_history(request, customer_id):                                 # Task 6
+    customer = get_object_or_404(Customer, id=customer_id)
+    orders = customer.orders.select_related(&quot;restaurant&quot;).order_by(&quot;-order_date&quot;)
+    return render(request, &quot;orders/customer_history.html&quot;, {&quot;customer&quot;: customer, &quot;orders&quot;: orders})
+
+
+def export_csv(request):                                                    # Task 7
+    orders, _ = get_filtered_orders(request)
+    response = HttpResponse(content_type=&quot;text/csv&quot;)
+    response[&quot;Content-Disposition&quot;] = &#x27;attachment; filename=&quot;filtered_orders.csv&quot;&#x27;
+    writer = csv.writer(response)
+    writer.writerow([&quot;id&quot;, &quot;customer&quot;, &quot;restaurant&quot;, &quot;city&quot;, &quot;food_item&quot;, &quot;quantity&quot;, &quot;amount&quot;, &quot;status&quot;, &quot;date&quot;])
+    for o in orders:
+        writer.writerow([o.id, o.customer.name, o.restaurant.name, o.restaurant.city,
+                         o.food_item, o.quantity, o.amount, o.status, o.order_date])
+    return response
+
+
+@login_required                                                             # Task 8 (login = bonus)
+def add_order(request):
+    if request.method == &quot;POST&quot;:
+        form = OrderForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect(&quot;dashboard&quot;)                                    # POST -&gt; redirect
+    else:
+        form = OrderForm()
+    return render(request, &quot;orders/add_order.html&quot;, {&quot;form&quot;: form})</pre></div><div class="tab-pane" data-title="templates"><pre class="code" data-lang="django">{% extends &quot;orders/base.html&quot; %}
+{% block content %}
+&lt;h2&gt;Dashboard&lt;/h2&gt;
+&lt;p&gt;You have opened this page {{ visits }} time{{ visits|pluralize }} in this browser session.&lt;/p&gt;
+
+&lt;div class=&quot;box&quot;&gt;&lt;b&gt;1. Top 3 restaurants by revenue&lt;/b&gt;
+  &lt;ol&gt;{% for r in top3 %}&lt;li&gt;{{ r.restaurant__name }} - Rs {{ r.revenue }}&lt;/li&gt;{% endfor %}&lt;/ol&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;box&quot;&gt;&lt;b&gt;3. Most popular food item:&lt;/b&gt;
+  {% if popular %}{{ popular.food_item }} ({{ popular.total_qty }} plates){% else %}no orders yet{% endif %}
+&lt;/div&gt;
+
+&lt;div class=&quot;box&quot;&gt;&lt;b&gt;4. Cancelled orders:&lt;/b&gt; {{ cancelled_pct }}%&lt;/div&gt;
+
+&lt;div class=&quot;box&quot;&gt;&lt;b&gt;5. City-wise sales&lt;/b&gt;
+  {% for c in city_sales %}
+    &lt;div class=&quot;bar&quot; style=&quot;width: {{ c.width }}%;&quot;&gt;{{ c.restaurant__city }}: Rs {{ c.sales }}&lt;/div&gt;
+  {% endfor %}
+&lt;/div&gt;
+
+&lt;h3&gt;2. Orders with a minimum amount&lt;/h3&gt;
+&lt;form method=&quot;get&quot;&gt;
+  Minimum amount: &lt;input type=&quot;number&quot; name=&quot;min&quot; value=&quot;{{ min_amount }}&quot;&gt;
+  &lt;button&gt;Filter&lt;/button&gt;
+  &lt;a href=&quot;{% url &#x27;export_csv&#x27; %}?min={{ min_amount }}&quot;&gt;7. Export these orders to CSV&lt;/a&gt;
+&lt;/form&gt;
+&lt;table&gt;
+  &lt;tr&gt;&lt;th&gt;ID&lt;/th&gt;&lt;th&gt;Customer&lt;/th&gt;&lt;th&gt;Restaurant&lt;/th&gt;&lt;th&gt;Food&lt;/th&gt;&lt;th&gt;Qty&lt;/th&gt;&lt;th&gt;Amount&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;/tr&gt;
+  {% for o in orders %}
+    &lt;tr&gt;&lt;td&gt;{{ o.id }}&lt;/td&gt;&lt;td&gt;{{ o.customer }}&lt;/td&gt;&lt;td&gt;{{ o.restaurant }}&lt;/td&gt;&lt;td&gt;{{ o.food_item }}&lt;/td&gt;
+        &lt;td&gt;{{ o.quantity }}&lt;/td&gt;&lt;td&gt;{{ o.amount }}&lt;/td&gt;&lt;td&gt;{{ o.status }}&lt;/td&gt;&lt;/tr&gt;
+  {% empty %}
+    &lt;tr&gt;&lt;td colspan=&quot;7&quot;&gt;No orders match.&lt;/td&gt;&lt;/tr&gt;
+  {% endfor %}
+&lt;/table&gt;
+
+&lt;h3&gt;6. Customer-wise order history&lt;/h3&gt;
+&lt;p&gt;{% for c in customers %}&lt;a href=&quot;{% url &#x27;customer_history&#x27; c.id %}&quot;&gt;{{ c.name }}&lt;/a&gt;{% if not forloop.last %} | {% endif %}{% endfor %}&lt;/p&gt;
+{% endblock %}</pre><pre class="code" data-lang="django">{# add_order.html #}
+{% extends &quot;orders/base.html&quot; %}
+{% block content %}
+&lt;h2&gt;Add a new order&lt;/h2&gt;
+&lt;form method=&quot;post&quot;&gt;
+  {% csrf_token %}
+  {{ form.as_p }}
+  &lt;button type=&quot;submit&quot;&gt;Save order&lt;/button&gt;
+&lt;/form&gt;
+{% endblock %}</pre></div><div class="tab-pane" data-title="Follow-ups"><pre class="code" data-lang="python"># Delhi orders with amount &gt;= 500 -&gt; [16, 20, 21, 29, 38]
+Order.objects.filter(restaurant__city=&quot;Delhi&quot;, amount__gte=500)
+# Search biryani -&gt; 12 matches
+Order.objects.filter(food_item__icontains=&quot;biryani&quot;)
+# Aggregate -&gt; {&#x27;total&#x27;: 17440, &#x27;average&#x27;: 436.0}
+Order.objects.aggregate(total=Sum(&quot;amount&quot;), average=Avg(&quot;amount&quot;))
+# January orders -&gt; 12
+Order.objects.filter(order_date__range=[&quot;2026-01-01&quot;, &quot;2026-01-31&quot;])</pre></div></div><pre class="code" data-lang="bash">python manage.py migrate
+python manage.py seed_orders
+python manage.py runserver
+python manage.py test   # 8 tests pass</pre></div></div><div class="exam-timer" data-plan='[{"m":10,"t":"Read + models","d":"underline nouns, write the 3 models","c":"#1b6fa8"},{"m":10,"t":"Migrate + admin","d":"makemigrations, migrate, register","c":"#0a8f4e"},{"m":10,"t":"URLs","d":"routes + include","c":"#6366f1"},{"m":25,"t":"Views","d":"dashboard, forms, reports","c":"#0ea5e9"},{"m":15,"t":"Templates","d":"forms with csrf_token","c":"#f59e0b"},{"m":10,"t":"Dry run","d":"check names, brackets, imports","c":"#ef4444"},{"m":10,"t":"Viva notes","d":"one reason per file","c":"#8b5cf6"}]'><h3>⏱️ 90-minute exam mock timer</h3><div class="clock">1:30:00</div><div class="timeline"></div><p class="now mini"></p><p><button class="btn start">▶ Start</button> <button class="btn ghost reset">Reset</button></p></div></section><section class="block reveal"><label class="check"><input type="checkbox" data-ck="done:d7-practical"><span><b>I finished this lesson</b> (your tick is saved in this browser and shows on the home page)</span></label></section><div class="pager"><a href="../django/d6-auth.html"><small>← Previous</small>6. Cookies, sessions, login</a><a class="nx" href="../django/d8-viva.html"><small>Next →</small>8. Viva questions</a></div></main></div>
+<footer>Made for your practical exam + viva. Everything runs offline - no internet needed. Code on these pages was run and tested.</footer>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body></html>

@@ -1,0 +1,40 @@
+{% extends "orders/base.html" %}
+{% block content %}
+<h2>Dashboard</h2>
+<p>You have opened this page {{ visits }} time{{ visits|pluralize }} in this browser session.</p>
+
+<div class="box"><b>1. Top 3 restaurants by revenue</b>
+  <ol>{% for r in top3 %}<li>{{ r.restaurant__name }} - Rs {{ r.revenue }}</li>{% endfor %}</ol>
+</div>
+
+<div class="box"><b>3. Most popular food item:</b>
+  {% if popular %}{{ popular.food_item }} ({{ popular.total_qty }} plates){% else %}no orders yet{% endif %}
+</div>
+
+<div class="box"><b>4. Cancelled orders:</b> {{ cancelled_pct }}%</div>
+
+<div class="box"><b>5. City-wise sales</b>
+  {% for c in city_sales %}
+    <div class="bar" style="width: {{ c.width }}%;">{{ c.restaurant__city }}: Rs {{ c.sales }}</div>
+  {% endfor %}
+</div>
+
+<h3>2. Orders with a minimum amount</h3>
+<form method="get">
+  Minimum amount: <input type="number" name="min" value="{{ min_amount }}">
+  <button>Filter</button>
+  <a href="{% url 'export_csv' %}?min={{ min_amount }}">7. Export these orders to CSV</a>
+</form>
+<table>
+  <tr><th>ID</th><th>Customer</th><th>Restaurant</th><th>Food</th><th>Qty</th><th>Amount</th><th>Status</th></tr>
+  {% for o in orders %}
+    <tr><td>{{ o.id }}</td><td>{{ o.customer }}</td><td>{{ o.restaurant }}</td><td>{{ o.food_item }}</td>
+        <td>{{ o.quantity }}</td><td>{{ o.amount }}</td><td>{{ o.status }}</td></tr>
+  {% empty %}
+    <tr><td colspan="7">No orders match.</td></tr>
+  {% endfor %}
+</table>
+
+<h3>6. Customer-wise order history</h3>
+<p>{% for c in customers %}<a href="{% url 'customer_history' c.id %}">{{ c.name }}</a>{% if not forloop.last %} | {% endif %}{% endfor %}</p>
+{% endblock %}

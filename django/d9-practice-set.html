@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9. 10 Practice Problems (Solved) - Exam Prep</title>
+<script>(function(){try{var t=localStorage.getItem("ep:theme");if(t!=="dark"&&t!=="light")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="django">
+<div class="top"><div class="in"><a class="brand" href="../index.html">📘 Exam Prep</a><a class="nav " href="../index.html">Home</a><a class="nav " href="../plan.html">Exam plan</a><a class="nav " href="../mongodb/m1-basics.html">MongoDB</a><a class="nav on" href="../django/d1-setup.html">Django</a><a class="nav " href="../cluster/c1-spark-basics.html">Cluster Computing</a><button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">🌙 Dark</button></div><div class="progress-top"></div></div>
+<div class="wrap"><aside class="side"><h4>On this page</h4><div class="toc"></div><div class="lessons"><h4>Django lessons</h4><a class="" href="../django/d1-setup.html">🧭 1. Setup and project structure</a><a class="" href="../django/d2-views-urls.html">🛣️ 2. Views and URLs</a><a class="" href="../django/d3-templates.html">🖼️ 3. Templates, debugging, testing</a><a class="" href="../django/d4-forms.html">📝 4. Forms, GET/POST, CSRF</a><a class="" href="../django/d5-models.html">🗄️ 5. Models, migrations, ORM, admin</a><a class="" href="../django/d6-auth.html">🔐 6. Cookies, sessions, login</a><a class="" href="../django/d7-practical.html">🎯 7. Practical questions (Solved)</a><a class="" href="../django/d8-viva.html">🗣️ 8. Viva questions</a><a class="cur" href="../django/d9-practice-set.html">🧩 9. 10 Practice Problems (Solved)</a><a class="" href="../django/d10-boilerplate.html">⚡ 10. Universal Boilerplate Studio</a></div></aside><main><div class="hero reveal"><span class="tag">Django · INT253 Practice Set (Lesson 9)</span><h1>10 distinct solved problems covering ALL 31 questions</h1><p class="lead">Instead of repeating the same code 31 times, we solved the <b>10 most diverse questions</b> so you master every twist in the syllabus — <b>cookies, sessions, ownership, groups/permissions, 3-model FK chains, single-model logs, signup, and ORM aggregates</b>. Filter by skill, study the visual ER diagram, then press <b>Reveal</b>!</p></div><section class="block reveal"><h2 id="how">🧠 How every single question works (the 10-second secret)</h2><p>Look closely at Q1–Q31: <b>all 31 questions share the exact same backbone</b> — only <b>1–2 twists</b> change per question! Need the reusable copy-paste skeleton? Jump to <a href="d10-boilerplate.html"><b>Lesson 10: Universal Boilerplate Studio →</b></a></p><div class="grid"><div class="card"><div class="em">a️⃣</div><h3>Part (a) is always the same</h3><p>Project/app → list view → detail view with <code>&lt;int:pk&gt;</code> &amp; <code>get_object_or_404</code> → DTL <code>extends / for / if</code>.</p></div><div class="card"><div class="em">b️⃣</div><h3>Part (b) = Core + 1 twist</h3><p>2–3 models + migrations + Shell CRUD + <code>ModelForm</code> (POST + CSRF + redirect) + Admin + Login + <b>one twist</b> (owner / group / session / cookie).</p></div><div class="card"><div class="em">🧪</div><h3>Always test valid + invalid</h3><p>Valid ID vs missing ID (<code>404</code>), logged-out redirect, wrong user blocked, empty/negative form input.</p></div></div></section><section class="block reveal"><h2 id="questions">🎯 10 Solved Practice Questions (filter by skill)</h2><div class="ps-wrap">
+  <div class="ps-filters">
+    <button type="button" class="ps-chip on" data-tag="all">All (10)</button>
+    <button type="button" class="ps-chip" data-tag="cookie">🍪 Cookie</button>
+    <button type="button" class="ps-chip" data-tag="session">🔐 Session</button>
+    <button type="button" class="ps-chip" data-tag="owner">👤 Ownership</button>
+    <button type="button" class="ps-chip" data-tag="group">🛡️ Group / Staff Perm</button>
+    <button type="button" class="ps-chip" data-tag="3model">⛓️ 3-Model Chain</button>
+    <button type="button" class="ps-chip" data-tag="single">1️⃣ Single Model</button>
+    <button type="button" class="ps-chip" data-tag="agg">📊 ORM Aggregate</button>
+    <button type="button" class="ps-chip" data-tag="signup">🆕 User Signup</button>
+  </div>
+  <p class="ps-count"></p><article class="ps-card" data-tags="cookie,session,404" id="q1"><div class="ps-head"><h3><span class="ps-num">Q1</span>Campus Lost-and-Found Portal</h3></div><div class="ps-tags"><span class="ps-tag hi">FoundItem + LostReport</span><span class="ps-tag hi">Cookie / Session pref</span><span class="ps-tag ">Login protected</span><span class="ps-tag ">404 detail</span></div><p>Students browse found items, inspect details, and (when logged in) submit a lost-item report. Remembers a simple display preference (e.g. <code>show=all</code> or <code>open</code>) using a cookie/session.</p><div class="er-mini"><div class="er-ent ">FoundItem<small>PK · item_name, location</small></div><span class="er-rel">1 ── N</span><div class="er-ent fk">LostReport<small>FK → found_item (optional)</small></div><span class="er-rel">N ── 1</span><div class="er-ent usr">User<small>reporter</small></div></div><div class="solve-strip"><div class="solve-box"><b>1. Models</b>FoundItem + LostReport (FK nullable with null=True, blank=True)</div><div class="solve-box"><b>2. Form</b>LostReportForm excludes reporter</div><div class="solve-box"><b>3. Views &amp; Auth</b>@login_required on report; cookie stores filter pref</div><div class="solve-box"><b>4. Templates &amp; Test</b>base, list, detail, report form, login</div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal Q1 full solution (Campus Lost-and-Found Portal)" data-open-label="Hide Q1 solution"><span class="rv-t">Press to reveal Q1 full solution (Campus Lost-and-Found Portal)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="models.py &amp; forms.py"><pre class="code" data-lang="python"># lostfound/models.py
+from django.conf import settings
+from django.db import models
+
+class FoundItem(models.Model):
+    item_name = models.CharField(max_length=120)
+    location_found = models.CharField(max_length=120)
+    found_date = models.DateField()
+    is_claimed = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.item_name
+
+class LostReport(models.Model):
+    found_item = models.ForeignKey(
+        FoundItem, on_delete=models.SET_NULL, null=True, blank=True, related_name=&quot;reports&quot;
+    )
+    reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    item_name = models.CharField(max_length=120)
+    description = models.TextField()
+    contact_phone = models.CharField(max_length=15)
+    reported_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f&quot;{self.item_name} ({self.reporter})&quot;
+
+# lostfound/forms.py
+from django import forms
+from .models import LostReport
+
+class LostReportForm(forms.ModelForm):
+    class Meta:
+        model = LostReport
+        fields = [&quot;found_item&quot;, &quot;item_name&quot;, &quot;description&quot;, &quot;contact_phone&quot;]
+
+    def clean_contact_phone(self):
+        phone = self.cleaned_data[&quot;contact_phone&quot;].strip()
+        if not phone.isdigit() or len(phone) != 10:
+            raise forms.ValidationError(&quot;Enter a valid 10-digit phone number.&quot;)
+        return phone</pre></div><div class="tab-pane" data-title="views.py &amp; urls.py"><pre class="code" data-lang="python"># lostfound/views.py
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from .forms import LostReportForm
+from .models import FoundItem, LostReport
+
+def item_list(request):
+    pref = request.GET.get(&quot;show&quot;) or request.COOKIES.get(&quot;lf_show&quot;, &quot;all&quot;)
+    items = FoundItem.objects.filter(is_claimed=False) if pref == &quot;open&quot; else FoundItem.objects.all()
+    resp = render(request, &quot;lostfound/item_list.html&quot;, {&quot;items&quot;: items, &quot;pref&quot;: pref})
+    if &quot;show&quot; in request.GET and pref in (&quot;all&quot;, &quot;open&quot;):
+        resp.set_cookie(&quot;lf_show&quot;, pref, max_age=7 * 24 * 60 * 60)
+    return resp
+
+def item_detail(request, pk):
+    item = get_object_or_404(FoundItem, pk=pk)  # 404 if bad ID
+    return render(request, &quot;lostfound/item_detail.html&quot;, {&quot;item&quot;: item})
+
+@login_required
+def submit_report(request):
+    form = LostReportForm(request.POST or None)
+    if request.method == &quot;POST&quot; and form.is_valid():
+        rep = form.save(commit=False)
+        rep.reporter = request.user
+        rep.save()
+        return redirect(&quot;item_list&quot;)
+    return render(request, &quot;lostfound/report_form.html&quot;, {&quot;form&quot;: form})
+
+# lostfound/urls.py
+from django.urls import path
+from . import views
+urlpatterns = [
+    path(&quot;&quot;, views.item_list, name=&quot;item_list&quot;),
+    path(&quot;item/&lt;int:pk&gt;/&quot;, views.item_detail, name=&quot;item_detail&quot;),
+    path(&quot;report/&quot;, views.submit_report, name=&quot;submit_report&quot;),
+]</pre></div><div class="tab-pane" data-title="Shell CRUD &amp; Admin"><pre class="code" data-lang="python"># lostfound/admin.py
+from django.contrib import admin
+from .models import FoundItem, LostReport
+admin.site.register(FoundItem)
+admin.site.register(LostReport)
+
+# python manage.py shell
+f = FoundItem.objects.create(item_name=&quot;ID Card&quot;, location_found=&quot;Library&quot;, found_date=&quot;2026-12-20&quot;)
+FoundItem.objects.all()                        # Read
+f.is_claimed = True; f.save()                  # Update
+f.delete()                                     # Delete</pre></div></div></div></div></article><article class="ps-card" data-tags="owner,404" id="q2"><div class="ps-head"><h3><span class="ps-num">Q2</span>Cafeteria Menu and Feedback</h3></div><div class="ps-tags"><span class="ps-tag hi">MenuItem + Feedback</span><span class="ps-tag hi">Ownership check</span><span class="ps-tag ">Rating 1–5 validation</span><span class="ps-tag ">User FK</span></div><p>Students browse daily cafeteria menu items and submit feedback. <b>Key twist:</b> enforce ownership so a student can edit or delete <b>only their own</b> feedback (<code>user=request.user</code>).</p><div class="er-mini"><div class="er-ent ">MenuItem<small>PK · name, price, available</small></div><span class="er-rel">1 ── N</span><div class="er-ent fk">Feedback<small>FK → menu_item, rating</small></div><span class="er-rel">N ── 1</span><div class="er-ent usr">User<small>student owner</small></div></div><div class="solve-strip"><div class="solve-box"><b>1. Models</b>MenuItem + Feedback (rating 1–5)</div><div class="solve-box"><b>2. Form</b>Validate rating between 1 and 5</div><div class="solve-box"><b>3. Views &amp; Auth</b>get_object_or_404(Feedback, pk=pk, user=request.user)</div><div class="solve-box"><b>4. Templates &amp; Test</b>Show Edit link only if fb.user == user</div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal Q2 full solution (Cafeteria Menu and Feedback)" data-open-label="Hide Q2 solution"><span class="rv-t">Press to reveal Q2 full solution (Cafeteria Menu and Feedback)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="models.py &amp; forms.py"><pre class="code" data-lang="python"># cafeteria/models.py
+from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+
+class MenuItem(models.Model):
+    name = models.CharField(max_length=120)
+    price = models.DecimalField(max_digits=7, decimal_places=2)
+    is_available = models.BooleanField(default=True)
+    def __str__(self): return self.name
+
+class Feedback(models.Model):
+    menu_item = models.ForeignKey(MenuItem, on_delete=models.CASCADE, related_name=&quot;feedbacks&quot;)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    rating = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
+    comment = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+# cafeteria/forms.py
+from django import forms
+from .models import Feedback
+
+class FeedbackForm(forms.ModelForm):
+    class Meta:
+        model = Feedback
+        fields = [&quot;menu_item&quot;, &quot;rating&quot;, &quot;comment&quot;]
+
+    def clean_rating(self):
+        r = self.cleaned_data[&quot;rating&quot;]
+        if not 1 &lt;= r &lt;= 5:
+            raise forms.ValidationError(&quot;Rating must be between 1 and 5.&quot;)
+        return r</pre></div><div class="tab-pane" data-title="views.py (ownership check!)"><pre class="code" data-lang="python">from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from .forms import FeedbackForm
+from .models import Feedback, MenuItem
+
+def menu_list(request):
+    return render(request, &quot;cafeteria/menu_list.html&quot;, {&quot;items&quot;: MenuItem.objects.all()})
+
+def menu_detail(request, pk):
+    item = get_object_or_404(MenuItem, pk=pk)
+    return render(request, &quot;cafeteria/menu_detail.html&quot;, {
+        &quot;item&quot;: item, &quot;feedbacks&quot;: item.feedbacks.select_related(&quot;user&quot;),
+    })
+
+@login_required
+def add_feedback(request):
+    form = FeedbackForm(request.POST or None)
+    if request.method == &quot;POST&quot; and form.is_valid():
+        fb = form.save(commit=False)
+        fb.user = request.user
+        fb.save()
+        return redirect(&quot;menu_detail&quot;, pk=fb.menu_item_id)
+    return render(request, &quot;cafeteria/feedback_form.html&quot;, {&quot;form&quot;: form})
+
+@login_required
+def edit_feedback(request, pk):
+    # Ownership: another user gets 404!
+    fb = get_object_or_404(Feedback, pk=pk, user=request.user)
+    form = FeedbackForm(request.POST or None, instance=fb)
+    if request.method == &quot;POST&quot; and form.is_valid():
+        form.save()
+        return redirect(&quot;menu_detail&quot;, pk=fb.menu_item_id)
+    return render(request, &quot;cafeteria/feedback_form.html&quot;, {&quot;form&quot;: form})</pre></div><div class="tab-pane" data-title="Key template check"><pre class="code" data-lang="django">{% for fb in feedbacks %}
+  &lt;p&gt;&lt;b&gt;{{ fb.user.username }}&lt;/b&gt; ({{ fb.rating }}/5): {{ fb.comment }}
+     {% if user == fb.user %}
+       &lt;a href=&quot;{% url &#x27;edit_feedback&#x27; fb.pk %}&quot;&gt;Edit&lt;/a&gt;
+     {% endif %}
+  &lt;/p&gt;
+{% empty %}&lt;p&gt;No feedback yet.&lt;/p&gt;{% endfor %}</pre></div></div></div></div></article><article class="ps-card" data-tags="group,404" id="q3"><div class="ps-head"><h3><span class="ps-num">Q3</span>Hostel Room Request System</h3></div><div class="ps-tags"><span class="ps-tag hi">RoomType + RoomRequest</span><span class="ps-tag hi">Student / Warden Group</span><span class="ps-tag ">Status choices</span></div><p>Students view room types and submit accommodation requests. <b>Key twist:</b> create a <b>Wardens</b> group with permission to approve/manage requests while regular students can only submit &amp; view their own.</p><div class="er-mini"><div class="er-ent ">RoomType<small>PK · name, capacity, fee</small></div><span class="er-rel">1 ── N</span><div class="er-ent fk">RoomRequest<small>FK → room_type, status</small></div><span class="er-rel">N ── 1</span><div class="er-ent usr">User<small>student</small></div></div><div class="solve-strip"><div class="solve-box"><b>1. Models</b>RoomType + RoomRequest (choices=Pending/Approved/Rejected)</div><div class="solve-box"><b>2. Form</b>Exclude student & status from student form</div><div class="solve-box"><b>3. Views &amp; Auth</b>Group 'wardens' gets change_roomrequest perm</div><div class="solve-box"><b>4. Templates &amp; Test</b>Approve POST button visible only to wardens</div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal Q3 full solution (Hostel Room Request System)" data-open-label="Hide Q3 solution"><span class="rv-t">Press to reveal Q3 full solution (Hostel Room Request System)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="models.py &amp; forms.py"><pre class="code" data-lang="python"># hostel/models.py
+from django.conf import settings
+from django.db import models
+
+class RoomType(models.Model):
+    name = models.CharField(max_length=80)   # Single, Double, Triple
+    capacity = models.PositiveIntegerField()
+    monthly_fee = models.DecimalField(max_digits=8, decimal_places=2)
+    def __str__(self): return self.name
+
+class RoomRequest(models.Model):
+    STATUS = [(&quot;Pending&quot;, &quot;Pending&quot;), (&quot;Approved&quot;, &quot;Approved&quot;), (&quot;Rejected&quot;, &quot;Rejected&quot;)]
+    room_type = models.ForeignKey(RoomType, on_delete=models.CASCADE, related_name=&quot;requests&quot;)
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    preferred_block = models.CharField(max_length=30)
+    status = models.CharField(max_length=12, choices=STATUS, default=&quot;Pending&quot;)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+# hostel/forms.py
+from django import forms
+from .models import RoomRequest
+
+class RoomRequestForm(forms.ModelForm):
+    class Meta:
+        model = RoomRequest
+        fields = [&quot;room_type&quot;, &quot;preferred_block&quot;]</pre></div><div class="tab-pane" data-title="views.py (group perm!)"><pre class="code" data-lang="python">from django.contrib.auth.decorators import login_required, permission_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+from .forms import RoomRequestForm
+from .models import RoomRequest, RoomType
+
+def room_list(request):
+    return render(request, &quot;hostel/room_list.html&quot;, {&quot;rooms&quot;: RoomType.objects.all()})
+
+def room_detail(request, pk):
+    return render(request, &quot;hostel/room_detail.html&quot;, {&quot;room&quot;: get_object_or_404(RoomType, pk=pk)})
+
+@login_required
+def request_room(request):
+    form = RoomRequestForm(request.POST or None)
+    if request.method == &quot;POST&quot; and form.is_valid():
+        obj = form.save(commit=False)
+        obj.student = request.user
+        obj.save()
+        return redirect(&quot;my_requests&quot;)
+    return render(request, &quot;hostel/request_form.html&quot;, {&quot;form&quot;: form})
+
+@login_required
+def my_requests(request):
+    reqs = RoomRequest.objects.filter(student=request.user).select_related(&quot;room_type&quot;)
+    return render(request, &quot;hostel/my_requests.html&quot;, {&quot;reqs&quot;: reqs})
+
+@permission_required(&quot;hostel.change_roomrequest&quot;, raise_exception=True)
+@require_POST
+def update_status(request, pk):
+    req = get_object_or_404(RoomRequest, pk=pk)
+    new_status = request.POST.get(&quot;status&quot;)
+    if new_status in (&quot;Approved&quot;, &quot;Rejected&quot;):
+        req.status = new_status
+        req.save()
+    return redirect(&quot;warden_panel&quot;)
+
+@permission_required(&quot;hostel.change_roomrequest&quot;, raise_exception=True)
+def warden_panel(request):
+    return render(request, &quot;hostel/warden.html&quot;, {
+        &quot;reqs&quot;: RoomRequest.objects.select_related(&quot;room_type&quot;, &quot;student&quot;)
+    })</pre></div><div class="tab-pane" data-title="Create groups in Shell"><pre class="code" data-lang="python"># python manage.py shell
+from django.contrib.auth.models import Group, Permission
+wardens, _ = Group.objects.get_or_create(name=&quot;wardens&quot;)
+perm = Permission.objects.get(codename=&quot;change_roomrequest&quot;)
+wardens.permissions.add(perm)
+# Assign a user in Admin or shell: warden_user.groups.add(wardens)</pre></div></div></div></div></article><article class="ps-card" data-tags="session,404" id="q4"><div class="ps-head"><h3><span class="ps-num">Q4</span>Workshop Registration Portal</h3></div><div class="ps-tags"><span class="ps-tag hi">Workshop + Registration</span><span class="ps-tag hi">Session confirmation</span><span class="ps-tag ">Protected history</span></div><p>Participants view workshops and register. <b>Key twist:</b> store the <b>last selected workshop / confirmation message in <code>request.session</code></b> so the history page shows a banner right after registering.</p><div class="er-mini"><div class="er-ent ">Workshop<small>PK · title, seats, date</small></div><span class="er-rel">1 ── N</span><div class="er-ent fk">Registration<small>FK → workshop</small></div><span class="er-rel">N ── 1</span><div class="er-ent usr">User<small>participant</small></div></div><div class="solve-strip"><div class="solve-box"><b>1. Models</b>Workshop + Registration (unique_together)</div><div class="solve-box"><b>2. Form</b>Prevent duplicate registration in form</div><div class="solve-box"><b>3. Views &amp; Auth</b>Store last_workshop in request.session</div><div class="solve-box"><b>4. Templates &amp; Test</b>Show & pop confirmation banner on history</div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal Q4 full solution (Workshop Registration Portal)" data-open-label="Hide Q4 solution"><span class="rv-t">Press to reveal Q4 full solution (Workshop Registration Portal)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="models.py &amp; views.py"><pre class="code" data-lang="python"># workshops/models.py
+from django.conf import settings
+from django.db import models
+
+class Workshop(models.Model):
+    title = models.CharField(max_length=150)
+    speaker = models.CharField(max_length=100)
+    event_date = models.DateField()
+    seats = models.PositiveIntegerField()
+    def __str__(self): return self.title
+
+class Registration(models.Model):
+    workshop = models.ForeignKey(Workshop, on_delete=models.CASCADE, related_name=&quot;registrations&quot;)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    registered_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = (&quot;workshop&quot;, &quot;user&quot;)  # no double registration!
+
+# workshops/views.py
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from .models import Registration, Workshop
+
+def workshop_detail(request, pk):
+    ws = get_object_or_404(Workshop, pk=pk)
+    request.session[&quot;selected_workshop&quot;] = ws.title  # remember in session!
+    return render(request, &quot;workshops/detail.html&quot;, {&quot;ws&quot;: ws})
+
+@login_required
+def register_workshop(request, pk):
+    ws = get_object_or_404(Workshop, pk=pk)
+    if request.method == &quot;POST&quot;:
+        if not Registration.objects.filter(workshop=ws, user=request.user).exists():
+            Registration.objects.create(workshop=ws, user=request.user)
+            request.session[&quot;confirm_msg&quot;] = f&quot;Confirmed seat for {ws.title}!&quot;
+        return redirect(&quot;my_registrations&quot;)
+    return render(request, &quot;workshops/confirm.html&quot;, {&quot;ws&quot;: ws})
+
+@login_required
+def my_registrations(request):
+    regs = Registration.objects.filter(user=request.user).select_related(&quot;workshop&quot;)
+    msg = request.session.pop(&quot;confirm_msg&quot;, None)  # show once, then clear
+    return render(request, &quot;workshops/history.html&quot;, {&quot;regs&quot;: regs, &quot;msg&quot;: msg})</pre></div></div></div></div></article><article class="ps-card" data-tags="group,404" id="q6"><div class="ps-head"><h3><span class="ps-num">Q6</span>Travel Package Catalogue</h3></div><div class="ps-tags"><span class="ps-tag hi">Destination + TravelPackage</span><span class="ps-tag hi">Staff-only create</span><span class="ps-tag ">Positive price check</span></div><p>Anyone can browse destinations and packages, but <b>only authenticated staff with <code>add_travelpackage</code> permission</b> can add new packages.</p><div class="er-mini"><div class="er-ent ">Destination<small>PK · name, country</small></div><span class="er-rel">1 ── N</span><div class="er-ent fk">TravelPackage<small>FK → destination, price, days</small></div></div><div class="solve-strip"><div class="solve-box"><b>1. Models</b>Destination + TravelPackage (DecimalField)</div><div class="solve-box"><b>2. Form</b>clean_price() rejects <= 0</div><div class="solve-box"><b>3. Views &amp; Auth</b>@login_required + @permission_required</div><div class="solve-box"><b>4. Templates &amp; Test</b>Hide 'Add Package' link via perms tag</div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal Q6 full solution (Travel Package Catalogue)" data-open-label="Hide Q6 solution"><span class="rv-t">Press to reveal Q6 full solution (Travel Package Catalogue)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="models.py &amp; forms.py"><pre class="code" data-lang="python"># travel/models.py
+from decimal import Decimal
+from django.core.validators import MinValueValidator
+from django.db import models
+
+class Destination(models.Model):
+    name = models.CharField(max_length=100)
+    country = models.CharField(max_length=80)
+    def __str__(self): return f&quot;{self.name}, {self.country}&quot;
+
+class TravelPackage(models.Model):
+    destination = models.ForeignKey(Destination, on_delete=models.CASCADE, related_name=&quot;packages&quot;)
+    title = models.CharField(max_length=150)
+    days = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal(&quot;0.01&quot;))])
+    def __str__(self): return self.title
+
+# travel/forms.py
+from django import forms
+from .models import TravelPackage
+
+class TravelPackageForm(forms.ModelForm):
+    class Meta:
+        model = TravelPackage
+        fields = [&quot;destination&quot;, &quot;title&quot;, &quot;days&quot;, &quot;price&quot;]
+
+    def clean_price(self):
+        p = self.cleaned_data[&quot;price&quot;]
+        if p &lt;= 0:
+            raise forms.ValidationError(&quot;Price must be greater than 0.&quot;)
+        return p</pre></div><div class="tab-pane" data-title="views.py &amp; template perms"><pre class="code" data-lang="python">from django.contrib.auth.decorators import login_required, permission_required
+from django.shortcuts import get_object_or_404, redirect, render
+from .forms import TravelPackageForm
+from .models import TravelPackage
+
+def package_list(request):
+    return render(request, &quot;travel/list.html&quot;, {&quot;packages&quot;: TravelPackage.objects.select_related(&quot;destination&quot;)})
+
+def package_detail(request, pk):
+    return render(request, &quot;travel/detail.html&quot;, {&quot;pkg&quot;: get_object_or_404(TravelPackage, pk=pk)})
+
+@login_required
+@permission_required(&quot;travel.add_travelpackage&quot;, raise_exception=True)
+def add_package(request):
+    form = TravelPackageForm(request.POST or None)
+    if request.method == &quot;POST&quot; and form.is_valid():
+        form.save()
+        return redirect(&quot;package_list&quot;)
+    return render(request, &quot;travel/form.html&quot;, {&quot;form&quot;: form})</pre></div></div></div></div></article><article class="ps-card" data-tags="owner,agg,404" id="q7"><div class="ps-head"><h3><span class="ps-num">Q7</span>Movie Review Website</h3></div><div class="ps-tags"><span class="ps-tag hi">Film + Review</span><span class="ps-tag hi">Owner-only edit</span><span class="ps-tag hi">Avg() rating</span></div><p>Film society lists movies with their <b>average rating via ORM <code>Avg()</code></b>. Logged-in members post reviews and can edit <b>only their own</b> reviews.</p><div class="er-mini"><div class="er-ent ">Film<small>PK · title, year, genre</small></div><span class="er-rel">1 ── N</span><div class="er-ent fk">Review<small>FK → film, rating 1–10</small></div><span class="er-rel">N ── 1</span><div class="er-ent usr">User<small>member</small></div></div><div class="solve-strip"><div class="solve-box"><b>1. Models</b>Film + Review (rating 1–10)</div><div class="solve-box"><b>2. Form</b>clean_rating() checks 1..10</div><div class="solve-box"><b>3. Views &amp; Auth</b>aggregate(avg=Avg('rating')) + owner check</div><div class="solve-box"><b>4. Templates &amp; Test</b>Display avg rating + Edit link for owner</div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal Q7 full solution (Movie Review Website)" data-open-label="Hide Q7 solution"><span class="rv-t">Press to reveal Q7 full solution (Movie Review Website)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="models.py &amp; views.py"><pre class="code" data-lang="python"># movies/models.py
+from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+
+class Film(models.Model):
+    title = models.CharField(max_length=150)
+    release_year = models.PositiveIntegerField()
+    genre = models.CharField(max_length=60)
+    def __str__(self): return self.title
+
+class Review(models.Model):
+    film = models.ForeignKey(Film, on_delete=models.CASCADE, related_name=&quot;reviews&quot;)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    rating = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(10)])
+    comment = models.TextField()
+
+# movies/views.py
+from django.contrib.auth.decorators import login_required
+from django.db.models import Avg
+from django.shortcuts import get_object_or_404, redirect, render
+from .forms import ReviewForm
+from .models import Film, Review
+
+def film_detail(request, pk):
+    film = get_object_or_404(Film, pk=pk)
+    reviews = film.reviews.select_related(&quot;user&quot;)
+    avg_rating = reviews.aggregate(avg=Avg(&quot;rating&quot;))[&quot;avg&quot;]
+    return render(request, &quot;movies/detail.html&quot;, {&quot;film&quot;: film, &quot;reviews&quot;: reviews, &quot;avg_rating&quot;: avg_rating})
+
+@login_required
+def edit_review(request, pk):
+    rev = get_object_or_404(Review, pk=pk, user=request.user)  # owner only!
+    form = ReviewForm(request.POST or None, instance=rev)
+    if request.method == &quot;POST&quot; and form.is_valid():
+        form.save()
+        return redirect(&quot;film_detail&quot;, pk=rev.film_id)
+    return render(request, &quot;movies/form.html&quot;, {&quot;form&quot;: form})</pre></div></div></div></div></article><article class="ps-card" data-tags="3model,session,group,404" id="q14"><div class="ps-head"><h3><span class="ps-num">Q14</span>Farm Produce Marketplace</h3></div><div class="ps-tags"><span class="ps-tag hi">3-Model Chain</span><span class="ps-tag hi">Session category filter</span><span class="ps-tag ">Perm-protected mgmt</span></div><p>Buyers browse farm produce filtered by a <b>category remembered in <code>request.session</code></b>, and submit enquiries. Notice the classic 3-model chain: Category → Produce → BuyerEnquiry.</p><div class="er-mini"><div class="er-ent ">ProduceCategory<small>name</small></div><span class="er-rel">1 ── N</span><div class="er-ent fk">Produce<small>FK → category, price</small></div><span class="er-rel">1 ── N</span><div class="er-ent fk">BuyerEnquiry<small>FK → produce, qty</small></div></div><div class="solve-strip"><div class="solve-box"><b>1. Models</b>3 models linked in a chain</div><div class="solve-box"><b>2. Form</b>BuyerEnquiryForm (qty > 0)</div><div class="solve-box"><b>3. Views &amp; Auth</b>Session stores selected_cat ID</div><div class="solve-box"><b>4. Templates &amp; Test</b>select_related('category') avoids extra SQL</div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal Q14 full solution (Farm Produce Marketplace)" data-open-label="Hide Q14 solution"><span class="rv-t">Press to reveal Q14 full solution (Farm Produce Marketplace)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="models.py &amp; views.py"><pre class="code" data-lang="python"># farm/models.py
+from django.conf import settings
+from django.db import models
+
+class ProduceCategory(models.Model):
+    name = models.CharField(max_length=80, unique=True)
+    def __str__(self): return self.name
+
+class Produce(models.Model):
+    category = models.ForeignKey(ProduceCategory, on_delete=models.CASCADE, related_name=&quot;items&quot;)
+    name = models.CharField(max_length=120)
+    price_per_kg = models.DecimalField(max_digits=8, decimal_places=2)
+    def __str__(self): return self.name
+
+class BuyerEnquiry(models.Model):
+    produce = models.ForeignKey(Produce, on_delete=models.CASCADE, related_name=&quot;enquiries&quot;)
+    buyer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    quantity_kg = models.PositiveIntegerField()
+    message = models.TextField()
+
+# farm/views.py
+from django.shortcuts import redirect, render
+from .models import Produce, ProduceCategory
+
+def produce_list(request):
+    cat_id = request.GET.get(&quot;category&quot;)
+    if cat_id == &quot;all&quot;:
+        request.session.pop(&quot;selected_cat&quot;, None)
+    elif cat_id and cat_id.isdigit():
+        request.session[&quot;selected_cat&quot;] = int(cat_id)
+    saved = request.session.get(&quot;selected_cat&quot;)
+    items = Produce.objects.select_related(&quot;category&quot;)
+    if saved:
+        items = items.filter(category_id=saved)
+    return render(request, &quot;farm/list.html&quot;, {
+        &quot;items&quot;: items, &quot;categories&quot;: ProduceCategory.objects.all(), &quot;saved&quot;: saved,
+    })</pre></div></div></div></div></article><article class="ps-card" data-tags="single,owner,404" id="q16"><div class="ps-head"><h3><span class="ps-num">Q16</span>Personal Fitness Log</h3></div><div class="ps-tags"><span class="ps-tag hi">1 Model: WorkoutEntry</span><span class="ps-tag hi">Strict owner-only</span><span class="ps-tag ">Total duration Sum()</span></div><p>Members log private workouts and review their own history. <b>Simplest exam pattern:</b> only <b>one custom model</b> linked straight to <code>User</code> — every view filters by <code>user=request.user</code>!</p><div class="er-mini"><div class="er-ent usr">User<small>built-in auth user</small></div><span class="er-rel">1 ── N</span><div class="er-ent fk">WorkoutEntry<small>FK → user, activity, duration_min, date</small></div></div><div class="solve-strip"><div class="solve-box"><b>1. Models</b>Single WorkoutEntry model</div><div class="solve-box"><b>2. Form</b>ModelForm excludes user</div><div class="solve-box"><b>3. Views &amp; Auth</b>ALL views filter user=request.user</div><div class="solve-box"><b>4. Templates &amp; Test</b>Sum('duration_min') shows total workout time</div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal Q16 full solution (Personal Fitness Log)" data-open-label="Hide Q16 solution"><span class="rv-t">Press to reveal Q16 full solution (Personal Fitness Log)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="models.py, forms.py &amp; views.py"><pre class="code" data-lang="python"># fitness/models.py
+from django.conf import settings
+from django.db import models
+
+class WorkoutEntry(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name=&quot;workouts&quot;)
+    activity = models.CharField(max_length=100)
+    duration_min = models.PositiveIntegerField()
+    workout_date = models.DateField()
+    notes = models.TextField(blank=True)
+
+# fitness/forms.py
+from django import forms
+from .models import WorkoutEntry
+
+class WorkoutForm(forms.ModelForm):
+    class Meta:
+        model = WorkoutEntry
+        fields = [&quot;activity&quot;, &quot;duration_min&quot;, &quot;workout_date&quot;, &quot;notes&quot;]
+        widgets = {&quot;workout_date&quot;: forms.DateInput(attrs={&quot;type&quot;: &quot;date&quot;})}
+
+# fitness/views.py
+from django.contrib.auth.decorators import login_required
+from django.db.models import Sum
+from django.shortcuts import get_object_or_404, redirect, render
+from .forms import WorkoutForm
+from .models import WorkoutEntry
+
+@login_required
+def workout_list(request):
+    entries = WorkoutEntry.objects.filter(user=request.user).order_by(&quot;-workout_date&quot;)
+    total_mins = entries.aggregate(total=Sum(&quot;duration_min&quot;))[&quot;total&quot;] or 0
+    return render(request, &quot;fitness/list.html&quot;, {&quot;entries&quot;: entries, &quot;total_mins&quot;: total_mins})
+
+@login_required
+def workout_detail(request, pk):
+    entry = get_object_or_404(WorkoutEntry, pk=pk, user=request.user)  # private!
+    return render(request, &quot;fitness/detail.html&quot;, {&quot;entry&quot;: entry})
+
+@login_required
+def add_workout(request):
+    form = WorkoutForm(request.POST or None)
+    if request.method == &quot;POST&quot; and form.is_valid():
+        w = form.save(commit=False); w.user = request.user; w.save()
+        return redirect(&quot;workout_list&quot;)
+    return render(request, &quot;fitness/form.html&quot;, {&quot;form&quot;: form})</pre></div></div></div></div></article><article class="ps-card" data-tags="3model,group,agg,404" id="q26"><div class="ps-head"><h3><span class="ps-num">Q26</span>Small Business Invoice Register</h3></div><div class="ps-tags"><span class="ps-tag hi">Customer → Invoice → Payment</span><span class="ps-tag hi">DecimalField + Sum()</span><span class="ps-tag hi">Finance group perm</span></div><p>Track invoices and record partial/full payments. <b>Key twist:</b> exact money math using <code>DecimalField</code> + <code>Sum('amount')</code> to compute remaining balance, plus finance-group permission for edits.</p><div class="er-mini"><div class="er-ent ">Customer<small>name, email</small></div><span class="er-rel">1 ── N</span><div class="er-ent fk">Invoice<small>FK → customer, total_amount</small></div><span class="er-rel">1 ── N</span><div class="er-ent fk">Payment<small>FK → invoice, amount</small></div></div><div class="solve-strip"><div class="solve-box"><b>1. Models</b>3 models with DecimalField money</div><div class="solve-box"><b>2. Form</b>Validate payment > 0 & <= balance</div><div class="solve-box"><b>3. Views &amp; Auth</b>aggregate(Sum('amount')) for balance due</div><div class="solve-box"><b>4. Templates &amp; Test</b>@permission_required('change_payment')</div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal Q26 full solution (Small Business Invoice Register)" data-open-label="Hide Q26 solution"><span class="rv-t">Press to reveal Q26 full solution (Small Business Invoice Register)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="models.py &amp; views.py"><pre class="code" data-lang="python"># billing/models.py
+from decimal import Decimal
+from django.core.validators import MinValueValidator
+from django.db import models
+from django.db.models import Sum
+
+class Customer(models.Model):
+    name = models.CharField(max_length=120)
+    email = models.EmailField()
+    def __str__(self): return self.name
+
+class Invoice(models.Model):
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name=&quot;invoices&quot;)
+    invoice_no = models.CharField(max_length=30, unique=True)
+    total_amount = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal(&quot;0.01&quot;))])
+    due_date = models.DateField()
+
+    def balance_due(self):
+        paid = self.payments.aggregate(t=Sum(&quot;amount&quot;))[&quot;t&quot;] or Decimal(&quot;0.00&quot;)
+        return self.total_amount - paid
+
+class Payment(models.Model):
+    invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE, related_name=&quot;payments&quot;)
+    amount = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal(&quot;0.01&quot;))])
+    paid_date = models.DateField()
+
+# billing/views.py
+from django.contrib.auth.decorators import login_required, permission_required
+from django.shortcuts import get_object_or_404, redirect, render
+from .forms import PaymentForm
+from .models import Invoice, Payment
+
+@login_required
+def invoice_detail(request, pk):
+    inv = get_object_or_404(Invoice, pk=pk)
+    return render(request, &quot;billing/detail.html&quot;, {&quot;inv&quot;: inv, &quot;balance&quot;: inv.balance_due()})
+
+@login_required
+@permission_required(&quot;billing.change_payment&quot;, raise_exception=True)
+def edit_payment(request, pk):
+    pay = get_object_or_404(Payment, pk=pk)
+    form = PaymentForm(request.POST or None, instance=pay)
+    if request.method == &quot;POST&quot; and form.is_valid():
+        form.save()
+        return redirect(&quot;invoice_detail&quot;, pk=pay.invoice_id)
+    return render(request, &quot;billing/form.html&quot;, {&quot;form&quot;: form})</pre></div></div></div></div></article><article class="ps-card" data-tags="3model,signup,group,cookie,session,404" id="q31"><div class="ps-head"><h3><span class="ps-num">Q31</span>Integrated Student Activity Portal (Capstone)</h3></div><div class="ps-tags"><span class="ps-tag hi">Club → Activity → Reg</span><span class="ps-tag hi">UserCreationForm signup</span><span class="ps-tag hi">Coordinator group</span><span class="ps-tag hi">Cookie/Session pref</span></div><p>The <b>ultimate INT253 boss question</b> — combines every single syllabus item in one portal: 3-model chain, user registration, login/logout, coordinator group permissions, and cookie/session preference.</p><div class="er-mini"><div class="er-ent ">Club<small>name, desc</small></div><span class="er-rel">1 ── N</span><div class="er-ent fk">Activity<small>FK → club, date, seats</small></div><span class="er-rel">1 ── N</span><div class="er-ent fk">ActivityRegistration<small>FK → activity + user</small></div><span class="er-rel">N ── 1</span><div class="er-ent usr">User<small>student</small></div></div><div class="solve-strip"><div class="solve-box"><b>1. Models</b>Club → Activity → ActivityRegistration</div><div class="solve-box"><b>2. Form</b>UserCreationForm + RegistrationForm</div><div class="solve-box"><b>3. Views &amp; Auth</b>Login, coordinator perm, session pref</div><div class="solve-box"><b>4. Templates &amp; Test</b>Full CRUD + valid/invalid route tests</div></div><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal Q31 full solution (Integrated Student Activity Portal (Capstone))" data-open-label="Hide Q31 solution"><span class="rv-t">Press to reveal Q31 full solution (Integrated Student Activity Portal (Capstone))</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><div class="tabs"><div class="tab-pane" data-title="models.py"><pre class="code" data-lang="python"># portal/models.py
+from django.conf import settings
+from django.db import models
+
+class Club(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    description = models.TextField(blank=True)
+    def __str__(self): return self.name
+
+class Activity(models.Model):
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name=&quot;activities&quot;)
+    title = models.CharField(max_length=150)
+    event_date = models.DateField()
+    max_seats = models.PositiveIntegerField()
+    def __str__(self): return f&quot;{self.title} ({self.club})&quot;
+
+class ActivityRegistration(models.Model):
+    activity = models.ForeignKey(Activity, on_delete=models.CASCADE, related_name=&quot;registrations&quot;)
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    remarks = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        unique_together = (&quot;activity&quot;, &quot;student&quot;)</pre></div><div class="tab-pane" data-title="views.py (signup + auth + pref)"><pre class="code" data-lang="python">from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.forms import UserCreationForm
+from django.shortcuts import get_object_or_404, redirect, render
+from .models import Activity, ActivityRegistration
+
+def signup(request):
+    form = UserCreationForm(request.POST or None)
+    if request.method == &quot;POST&quot; and form.is_valid():
+        form.save()
+        return redirect(&quot;login&quot;)
+    return render(request, &quot;registration/signup.html&quot;, {&quot;form&quot;: form})
+
+def activity_list(request):
+    view_mode = request.GET.get(&quot;view&quot;) or request.COOKIES.get(&quot;portal_view&quot;, &quot;list&quot;)
+    items = Activity.objects.select_related(&quot;club&quot;).order_by(&quot;event_date&quot;)
+    resp = render(request, &quot;portal/list.html&quot;, {&quot;items&quot;: items, &quot;view_mode&quot;: view_mode})
+    if &quot;view&quot; in request.GET and view_mode in (&quot;list&quot;, &quot;cards&quot;):
+        resp.set_cookie(&quot;portal_view&quot;, view_mode, max_age=30 * 24 * 60 * 60)
+    return resp
+
+def activity_detail(request, pk):
+    return render(request, &quot;portal/detail.html&quot;, {&quot;act&quot;: get_object_or_404(Activity, pk=pk)})
+
+@login_required
+def register_activity(request, pk):
+    act = get_object_or_404(Activity, pk=pk)
+    if request.method == &quot;POST&quot;:
+        ActivityRegistration.objects.get_or_create(activity=act, student=request.user)
+        request.session[&quot;last_activity&quot;] = act.title
+        return redirect(&quot;my_activities&quot;)
+    return render(request, &quot;portal/confirm.html&quot;, {&quot;act&quot;: act})
+
+@login_required
+def my_activities(request):
+    regs = ActivityRegistration.objects.filter(student=request.user).select_related(&quot;activity__club&quot;)
+    return render(request, &quot;portal/history.html&quot;, {&quot;regs&quot;: regs, &quot;last&quot;: request.session.get(&quot;last_activity&quot;)})
+
+@permission_required(&quot;portal.add_activity&quot;, raise_exception=True)
+def coordinator_panel(request):
+    return render(request, &quot;portal/coordinator.html&quot;, {&quot;items&quot;: Activity.objects.select_related(&quot;club&quot;)})</pre></div></div></div></div></article></div></section><section class="block reveal"><h2 id="all-31-map">🗺️ Quick map: ALL 31 questions → which solved blueprint matches it</h2><div class="reveal-box"><button type="button" class="reveal-btn" aria-expanded="false" data-label="Press to reveal the Q1–Q31 cheat map (so you never get surprised)" data-open-label="Hide Q1–Q31 map"><span class="rv-t">Press to reveal the Q1–Q31 cheat map (so you never get surprised)</span><span class="rv-ic">Reveal ▼</span></button><div class="reveal-body"><table class="t"><tr><th>Solved Blueprint</th><th>Exact same pattern as these questions</th></tr><tr><td><b>Q1</b> Lost &amp; Found (2 models + Cookie/Session pref)</td><td>Q1, Q9, Q23 (also single-model pref)</td></tr><tr><td><b>Q2</b> Cafeteria (2 models + User ownership)</td><td>Q2, Q10, Q22, Q29</td></tr><tr><td><b>Q3</b> Hostel (2 models + Group/approval workflow)</td><td>Q3, Q5, Q8, Q13, Q17, Q18, Q20, Q24, Q28</td></tr><tr><td><b>Q4</b> Workshop (2 models + Session confirm/selected)</td><td>Q4, Q19, Q30</td></tr><tr><td><b>Q6</b> Travel (2 models + Staff-only add/update)</td><td>Q6, Q11, Q15, Q21, Q25</td></tr><tr><td><b>Q7</b> Movie Review (Ownership + <code>Avg()</code>)</td><td>Q7, Q12, Q27</td></tr><tr><td><b>Q14</b> Farm Marketplace (3-model + Session filter)</td><td>Q14</td></tr><tr><td><b>Q16</b> Fitness Log (Single private User model)</td><td>Q16, Q23</td></tr><tr><td><b>Q26</b> Invoice Register (3-model + Decimal + <code>Sum()</code>)</td><td>Q26</td></tr><tr><td><b>Q31</b> Student Activity Portal (Full Capstone)</td><td>Q31 (combines everything!)</td></tr></table></div></div></section><section class="block reveal"><label class="check"><input type="checkbox" data-ck="done:d9-practice-set"><span><b>I finished this lesson</b> (your tick is saved in this browser and shows on the home page)</span></label></section><div class="pager"><a href="../django/d8-viva.html"><small>← Previous</small>8. Viva questions</a><a class="nx" href="../django/d10-boilerplate.html"><small>Next →</small>10. Universal Boilerplate Studio</a></div></main></div>
+<footer>Made for your practical exam + viva. Everything runs offline - no internet needed. Code on these pages was run and tested.</footer>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body></html>

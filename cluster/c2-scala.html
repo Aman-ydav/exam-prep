@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2. Scala programming - Exam Prep</title>
+<script>(function(){try{var t=localStorage.getItem("ep:theme");if(t!=="dark"&&t!=="light")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="cluster">
+<div class="top"><div class="in"><a class="brand" href="../index.html">📘 Exam Prep</a><a class="nav " href="../index.html">Home</a><a class="nav " href="../plan.html">Exam plan</a><a class="nav " href="../mongodb/m1-basics.html">MongoDB</a><a class="nav " href="../django/d1-setup.html">Django</a><a class="nav on" href="../cluster/c1-spark-basics.html">Cluster Computing</a><button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">🌙 Dark</button></div><div class="progress-top"></div></div>
+<div class="wrap"><aside class="side"><h4>On this page</h4><div class="toc"></div><div class="lessons"><h4>Cluster Computing lessons</h4><a class="" href="../cluster/c1-spark-basics.html">🧭 1. Introduction to Spark</a><a class="cur" href="../cluster/c2-scala.html">🧪 2. Scala programming</a><a class="" href="../cluster/c3-rdd.html">📚 3. RDDs</a><a class="" href="../cluster/c4-graphx.html">🕸️ 4. GraphX</a><a class="" href="../cluster/c5-spark-sql.html">🗃️ 5. Spark SQL</a><a class="" href="../cluster/c6-kafka-streaming.html">🌊 6. Kafka and Spark Streaming</a><a class="" href="../cluster/c7-spark-ml.html">🤖 7. Machine learning (PySpark)</a><a class="" href="../cluster/c8-exam-solutions.html">🎯 8. Practice questions, solved</a><a class="" href="../cluster/c9-viva.html">🗣️ 9. Viva questions</a></div></aside><main><div class="hero reveal"><span class="tag">Cluster Computing · Lesson 2</span><h1>Introduction to Scala programming</h1><p class="lead">Scala is the language Spark itself is written in. It is short and clear once you know a few ideas. Every program below was <b>run for real</b> and the output is shown.</p></div><section class="block reveal"><h2 id="why">🌟 Why Scala? Its features</h2><div class="grid"><div class="card"><div class="em">🧬</div><h3>Object-oriented + functional</h3><p>Classes and objects like Java, and functions as values like Python.</p></div><div class="card"><div class="em">✂️</div><h3>Concise</h3><p>Much less code than Java for the same job.</p></div><div class="card"><div class="em">🔍</div><h3>Type inference</h3><p>Scala works out the type for you: <code>val x = 5</code> is an Int.</p></div><div class="card"><div class="em">☕</div><h3>Runs on the JVM</h3><p>Compiles to Java byte-code and can use any Java library.</p></div><div class="card"><div class="em">🧊</div><h3>Immutable by default</h3><p>Prefers things that do not change - safer for parallel work.</p></div><div class="card"><div class="em">🚀</div><h3>Spark's own language</h3><p>New Spark features appear in Scala first.</p></div></div><div class="callout simple"><div class="ic">💡</div><div><b class="t">How to run Scala code</b><p>Easiest in the exam: open <code>spark-shell</code> and type or paste code. Or save a file <code>hello.scala</code> and run it with the Scala tool. In a shell, each line gives instant feedback.</p></div></div></section><section class="block reveal"><h2 id="basics">🧱 val, var, types and literals</h2><pre class="code" data-lang="scala">val name = &quot;Aman&quot;        // val = CANNOT be changed later (like a constant)
+var marks = 80           // var = CAN be changed later
+marks = 90               // fine
+// name = &quot;Riya&quot;         // error: reassignment to val
+
+val age: Int = 20        // you may write the type...
+val city = &quot;Delhi&quot;       // ...or let Scala infer it (String)</pre><table class="t"><tr><th>Type</th><th>Literal (how you write it)</th><th>Notes</th></tr><tr><td>Int</td><td><code>42</code></td><td>whole number</td></tr><tr><td>Long</td><td><code>42L</code></td><td>bigger whole number (note the L)</td></tr><tr><td>Double</td><td><code>3.14</code></td><td>decimal number (default)</td></tr><tr><td>Float</td><td><code>3.14f</code></td><td>smaller decimal (note the f)</td></tr><tr><td>Boolean</td><td><code>true</code>, <code>false</code></td><td></td></tr><tr><td>Char</td><td><code>'A'</code></td><td>one letter in SINGLE quotes</td></tr><tr><td>String</td><td><code>"Hello"</code></td><td>text in DOUBLE quotes</td></tr><tr><td>Unit</td><td><code>()</code></td><td>'nothing useful' (like void)</td></tr></table><pre class="code" data-lang="scala">val s = &quot;Scala&quot;
+println(s&quot;Hello $s, 2 + 3 = ${2 + 3}&quot;)   // s&quot;...&quot; puts values inside text
+println(s.length + &quot; &quot; + s.toUpperCase)   // methods on a String</pre><div class="callout warn"><div class="ic">⚠️</div><div><b class="t">val vs var</b><p><b>val</b> = the name always points to the same value (preferred). <b>var</b> = the name can point to something else later. Use <code>var</code> only for values that really change (counters, running totals).</p></div></div><div class="quiz" data-answer="1"><div class="q">🧠 Quick check: Which line gives an ERROR?</div><label><input type="radio" name="q993395" value="0"> var a = 5; a = 6</label><label><input type="radio" name="q993395" value="1"> val b = 5; b = 6</label><label><input type="radio" name="q993395" value="2"> val c: Int = 5</label><div class="why"><b>Answer:</b> A <code>val</code> cannot be reassigned.</div></div></section><section class="block reveal"><h2 id="ops">➕ Operators, if and loops</h2><p>In Scala operators are just <b>methods</b>: <code>5 + 3</code> is really <code>5.+(3)</code>.</p><table class="t"><tr><th>Kind</th><th>Operators</th></tr><tr><td>Arithmetic</td><td><code>+ - * / %</code></td></tr><tr><td>Comparison</td><td><code>== != &lt; &gt; &lt;= &gt;=</code></td></tr><tr><td>Logical</td><td><code>&amp;&amp; || !</code></td></tr><tr><td>Assignment</td><td><code>= += -= *=</code></td></tr></table><pre class="code" data-lang="scala">// if/else RETURNS a value
+val grade = if (80 &gt;= 60) &quot;Pass&quot; else &quot;Fail&quot;
+
+for (i &lt;- 1 to 3) println(i)          // 1 2 3        (to includes the last)
+for (i &lt;- 1 until 3) println(i)       // 1 2          (until stops before)
+var n = 3
+while (n &gt; 0) { println(n); n -= 1 }  // 3 2 1</pre><div class="callout simple"><div class="ic">💡</div><div><b class="t">if is an expression</b><p>In Scala, <code>if/else</code> gives back a value, so you can write <code>val grade = if (...) "A" else "B"</code> directly. That is why the exam solutions look short.</p></div></div></section><section class="block reveal"><h2 id="funcs">🔧 Functions</h2><pre class="code" data-lang="scala">def add(a: Int, b: Int): Int = a + b       // the LAST line is the result (no return needed)
+def greet(name: String = &quot;friend&quot;) = &quot;Hi &quot; + name   // default value
+
+val square = (x: Int) =&gt; x * x             // an anonymous function (a value)
+println(add(2, 3))          // 5
+println(greet())            // Hi friend
+println(square(6))          // 36
+
+List(1, 2, 3).map(x =&gt; x * 2)   // pass a function to another function
+List(1, 2, 3).map(_ * 2)        // _ is a shortcut for the argument</pre><div class="callout simple"><div class="ic">💡</div><div><b class="t">Higher-order function</b><p>A function that <b>takes a function</b> as input (like <code>map</code>) or returns one. This idea is the heart of Spark programs.</p></div></div></section><section class="block reveal"><h2 id="coll">🧺 Collections - lists, sets, maps and streams</h2><table class="t"><tr><th>Collection</th><th>Picture</th><th>Example</th></tr><tr><td>Array</td><td>fixed-size row, items can be changed</td><td><code>Array(10, 25, 30)</code>  →  <code>a(0)</code></td></tr><tr><td>List</td><td>chain of items, cannot be changed</td><td><code>List(1, 2, 3)</code></td></tr><tr><td>Vector</td><td>like a List but fast to read by position</td><td><code>Vector(1, 2, 3)</code></td></tr><tr><td>Set</td><td>no duplicates</td><td><code>Set(1, 2, 2, 3)</code> → <code>Set(1, 2, 3)</code></td></tr><tr><td>Map</td><td>key → value pairs</td><td><code>Map("Rahul" -> 85)</code></td></tr><tr><td>Tuple</td><td>a small fixed bundle of different types</td><td><code>(101, "Rahul", 85)</code> → <code>t._3</code></td></tr><tr><td>LazyList (Stream)</td><td>a list that computes items only when asked</td><td><code>LazyList.from(1)</code></td></tr></table><h3>Mutable vs immutable</h3><table class="t"><tr><th></th><th>Immutable (default)</th><th>Mutable</th></tr><tr><td>Meaning</td><td>cannot be changed after creation</td><td>can be changed in place</td></tr><tr><td>Add an item</td><td>makes a <b>new</b> collection, original stays</td><td>changes the <b>same</b> object</td></tr><tr><td>Examples</td><td><code>List</code>, <code>Set</code>, <code>Map</code>, <code>Vector</code></td><td><code>ListBuffer</code>, <code>mutable.Map</code>, <code>Array</code></td></tr><tr><td>Import needed?</td><td>no</td><td>yes: <code>import scala.collection.mutable...</code></td></tr></table><div class="callout simple"><div class="ic">💡</div><div><b class="t">Stream or LazyList?</b><p>Your syllabus says <b>streams</b>. In older Scala that was <code>Stream</code>; in Scala 2.13+ it is called <code>LazyList</code>. Same idea: elements are computed <b>only when needed</b>, so it can even be infinite.</p></div></div><pre class="code" data-lang="scala">val l = List(1, 2, 3)
+l :+ 4            // List(1, 2, 3, 4)   add at end   (new list)
+0 +: l            // List(0, 1, 2, 3)   add at start (new list)
+l ++ List(9)      // join two lists
+l.head  l.tail    // 1   and   List(2, 3)
+val t = (101, &quot;Rahul&quot;, 85); t._2   // &quot;Rahul&quot; </pre></section><section class="block reveal"><h2 id="programs">💻 The programs (all run for real)</h2><h3>1. Student Result System</h3><div class='callout simple'><div class='ic'>💡</div><div><b class='t'>Idea</b><p>Read three marks, find total, percentage and grade with <code>if / else if</code>. (Input given here: Aman, 80, 90, 85)</p></div></div><pre class="code" data-lang="scala" data-label="student_result.scala">// Student Result System (reads from the keyboard)
+import scala.io.StdIn.readLine
+
+val name  = readLine(&quot;Enter name: &quot;)
+val mark1 = readLine(&quot;Enter marks 1: &quot;).toDouble
+val mark2 = readLine(&quot;Enter marks 2: &quot;).toDouble
+val mark3 = readLine(&quot;Enter marks 3: &quot;).toDouble
+
+val total = mark1 + mark2 + mark3
+val percentage = total / 3
+
+val grade =
+  if (percentage &gt;= 90) &quot;A+&quot;
+  else if (percentage &gt;= 80) &quot;A&quot;
+  else if (percentage &gt;= 70) &quot;B&quot;
+  else if (percentage &gt;= 60) &quot;C&quot;
+  else &quot;Fail&quot;
+
+println(&quot;Name: &quot; + name)
+println(&quot;Total: &quot; + total)
+println(&quot;Percentage: &quot; + percentage)
+println(&quot;Grade: &quot; + grade)</pre><div class="out">Enter name: Enter marks 1: Enter marks 2: Enter marks 3: Name: Aman
+Total: 255.0
+Percentage: 85.0
+Grade: A</div><h3>2. Billing System</h3><div class='callout simple'><div class='ic'>💡</div><div><b class='t'>Idea</b><p>Total = price × quantity. Over ₹2000 → 10% discount. Then 5% GST on the discounted amount. (Input: price 500, quantity 5)</p></div></div><pre class="code" data-lang="scala" data-label="billing.scala">// Billing System: discount if bill &gt; 2000, then 5% GST
+import scala.io.StdIn.readLine
+
+val price    = readLine(&quot;Enter food price: &quot;).toDouble
+val quantity = readLine(&quot;Enter quantity: &quot;).toInt
+
+val total = price * quantity
+val discount = if (total &gt; 2000) total * 0.10 else 0
+val amountAfterDiscount = total - discount
+val gst = amountAfterDiscount * 0.05
+val finalBill = amountAfterDiscount + gst
+
+println(&quot;Food Bill: &quot; + total)
+println(&quot;Discount: &quot; + discount)
+println(&quot;GST: &quot; + gst)
+println(&quot;Final Bill: &quot; + finalBill)</pre><div class="out">Enter food price: Enter quantity: Food Bill: 2500.0
+Discount: 250.0
+GST: 112.5
+Final Bill: 2362.5</div><h3>3. Array analysis</h3><div class='callout simple'><div class='ic'>💡</div><div><b class='t'>Idea</b><p>Loop through the array with a <code>for</code>; <code>var</code> counters change inside the loop.</p></div></div><pre class="code" data-lang="scala" data-label="array_analysis.scala">val numbers = Array(10, 25, 30, 45, 50)
+
+var sum = 0
+var largest = numbers(0)
+var evenCount = 0
+var oddCount = 0
+
+for (num &lt;- numbers) {
+  sum = sum + num
+  if (num &gt; largest) largest = num
+  if (num % 2 == 0) evenCount += 1 else oddCount += 1
+}
+
+println(&quot;Array: &quot; + numbers.mkString(&quot;, &quot;))
+println(&quot;Sum: &quot; + sum)
+println(&quot;Largest: &quot; + largest)
+println(&quot;Even Count: &quot; + evenCount)
+println(&quot;Odd Count: &quot; + oddCount)</pre><div class="out">Array: 10, 25, 30, 45, 50
+Sum: 160
+Largest: 50
+Even Count: 3
+Odd Count: 2</div><h3>4. Product IDs - remove duplicates</h3><div class='callout simple'><div class='ic'>💡</div><div><b class='t'>Idea</b><p>A <code>Set</code> keeps only different values, so <code>toSet</code> removes duplicates.</p></div></div><pre class="code" data-lang="scala" data-label="product_ids.scala">val productIds = List(101, 102, 103, 101, 104, 102, 105)
+val uniqueProducts = productIds.toSet
+
+println(&quot;Original IDs = &quot; + productIds)
+println(&quot;Unique IDs = &quot; + uniqueProducts)
+println(&quot;Unique products = &quot; + uniqueProducts.size)</pre><div class="out">Original IDs = List(101, 102, 103, 101, 104, 102, 105)
+Unique IDs = HashSet(101, 102, 105, 103, 104)
+Unique products = 5</div><h3>5. Marks analysis - List → Set → Vector</h3><div class='callout simple'><div class='ic'>💡</div><div><b class='t'>Idea</b><p>Chain the conversions, then <code>max</code>, <code>min</code>, <code>filter</code>.</p></div></div><pre class="code" data-lang="scala" data-label="marks_analysis.scala">val marks = List(45, 67, 89, 45, 76, 89, 90, 32)
+
+val uniqueMarks = marks.toSet                 // remove duplicates
+val marksVector = uniqueMarks.toVector        // convert to a Vector
+val highest = marksVector.max
+val lowest = marksVector.min
+val above60 = marksVector.filter(m =&gt; m &gt; 60) // keep marks greater than 60
+
+println(&quot;Original Marks = &quot; + marks)
+println(&quot;Unique Marks = &quot; + uniqueMarks)
+println(&quot;Vector = &quot; + marksVector)
+println(&quot;Highest = &quot; + highest)
+println(&quot;Lowest = &quot; + lowest)
+println(&quot;Above 60 = &quot; + above60)</pre><div class="out">Original Marks = List(45, 67, 89, 45, 76, 89, 90, 32)
+Unique Marks = HashSet(89, 76, 67, 90, 32, 45)
+Vector = Vector(89, 76, 67, 90, 32, 45)
+Highest = 90
+Lowest = 32
+Above 60 = Vector(89, 76, 67, 90)</div><h3>6. Factorial</h3><div class='callout simple'><div class='ic'>💡</div><div><b class='t'>Idea</b><p>n! = n × (n−1)! - a function that calls itself (recursion), plus a one-line <code>foldLeft</code> version.</p></div></div><pre class="code" data-lang="scala" data-label="factorial.scala">def factorial(n: Int): BigInt =
+  if (n &lt;= 1) 1 else n * factorial(n - 1)
+
+println(&quot;5! = &quot; + factorial(5))
+println(&quot;10! = &quot; + factorial(10))
+
+// the same with a loop and a fold
+println(&quot;6! = &quot; + (1 to 6).foldLeft(BigInt(1))((acc, x) =&gt; acc * x))</pre><div class="out">5! = 120
+10! = 3628800
+6! = 720</div><h3>7. A Map of student names and marks</h3><div class='callout simple'><div class='ic'>💡</div><div><b class='t'>Idea</b><p>Create, read, add (new map!) and loop over a Map.</p></div></div><pre class="code" data-lang="scala" data-label="map_students.scala">val marks = Map(&quot;Rahul&quot; -&gt; 85, &quot;Priya&quot; -&gt; 92, &quot;Amit&quot; -&gt; 76)
+
+println(&quot;All: &quot; + marks)
+println(&quot;Priya got &quot; + marks(&quot;Priya&quot;))
+println(&quot;Neha (missing) -&gt; &quot; + marks.getOrElse(&quot;Neha&quot;, &quot;not found&quot;))
+
+val withNeha = marks + (&quot;Neha&quot; -&gt; 89)          // an immutable Map gives a NEW map
+println(&quot;After adding Neha: &quot; + withNeha)
+println(&quot;Original is unchanged: &quot; + marks)
+
+for ((name, m) &lt;- withNeha) println(name + &quot; -&gt; &quot; + m)
+
+// two keys with the same value is fine; the same KEY twice keeps only the last value
+println(Map(&quot;a&quot; -&gt; 1, &quot;a&quot; -&gt; 2))</pre><div class="out">All: Map(Rahul -&gt; 85, Priya -&gt; 92, Amit -&gt; 76)
+Priya got 92
+Neha (missing) -&gt; not found
+After adding Neha: Map(Rahul -&gt; 85, Priya -&gt; 92, Amit -&gt; 76, Neha -&gt; 89)
+Original is unchanged: Map(Rahul -&gt; 85, Priya -&gt; 92, Amit -&gt; 76)
+Rahul -&gt; 85
+Priya -&gt; 92
+Amit -&gt; 76
+Neha -&gt; 89
+Map(a -&gt; 2)</div><h3>8. map(), filter() and foldLeft()</h3><div class='callout simple'><div class='ic'>💡</div><div><b class='t'>Idea</b><p><b>map</b> changes every item, <b>filter</b> keeps some, <b>foldLeft</b> combines all into one value.</p></div></div><pre class="code" data-lang="scala" data-label="map_filter_foldleft.scala">val numbers = List(1, 2, 3, 4, 5, 6)
+
+val squares = numbers.map(x =&gt; x * x)            // change every element
+val evens   = numbers.filter(x =&gt; x % 2 == 0)    // keep some elements
+val total   = numbers.foldLeft(0)((acc, x) =&gt; acc + x)   // combine into ONE value
+
+println(&quot;Squares = &quot; + squares)
+println(&quot;Evens   = &quot; + evens)
+println(&quot;Total   = &quot; + total)
+
+// all three chained
+println(&quot;Sum of squares of evens = &quot; + numbers.filter(_ % 2 == 0).map(x =&gt; x * x).foldLeft(0)(_ + _))</pre><div class="out">Squares = List(1, 4, 9, 16, 25, 36)
+Evens   = List(2, 4, 6)
+Total   = 21
+Sum of squares of evens = 56</div><h3>9. Mutable vs immutable List</h3><div class='callout simple'><div class='ic'>💡</div><div><b class='t'>Idea</b><p>The immutable <code>List</code> gives a new list; a <code>ListBuffer</code> changes in place.</p></div></div><pre class="code" data-lang="scala" data-label="mutable_vs_immutable.scala">import scala.collection.mutable.ListBuffer
+
+val fixed = List(1, 2, 3)          // immutable
+val longer = fixed :+ 4            // makes a NEW list
+println(&quot;fixed  = &quot; + fixed)
+println(&quot;longer = &quot; + longer)
+
+val open = ListBuffer(1, 2, 3)     // mutable
+open += 4                          // changes the SAME object
+open(0) = 99
+println(&quot;open   = &quot; + open)
+
+// fixed(0) = 99   // does not compile: a List cannot be changed</pre><div class="out">fixed  = List(1, 2, 3)
+longer = List(1, 2, 3, 4)
+open   = ListBuffer(99, 2, 3, 4)</div><h3>10. LazyList (streams)</h3><div class='callout simple'><div class='ic'>💡</div><div><b class='t'>Idea</b><p>Compute only what you ask for - even from an endless list.</p></div></div><pre class="code" data-lang="scala" data-label="lazylist.scala">// A LazyList computes elements only when they are needed
+val numbers = LazyList.from(1)                 // 1, 2, 3, ... (never ends)
+println(numbers.take(5).toList)                // only 5 are ever computed
+
+val evens = numbers.filter(_ % 2 == 0)
+println(evens.take(5).toList)
+
+def fib(a: BigInt, b: BigInt): LazyList[BigInt] = a #:: fib(b, a + b)
+println(fib(0, 1).take(10).toList)</pre><div class="out">List(1, 2, 3, 4, 5)
+List(2, 4, 6, 8, 10)
+List(0, 1, 1, 2, 3, 5, 8, 13, 21, 34)</div><div class="callout paper"><div class="ic">📝</div><div><b class="t">Paper tips for Scala</b><p>Write <code>val</code> for everything that does not change. Put the grade/discount logic in an <code>if / else if / else</code> that returns a value. Say the formula in a comment (<code>// total = price * qty</code>) - it helps your viva.</p></div></div></section><section class="block reveal"><label class="check"><input type="checkbox" data-ck="done:c2-scala"><span><b>I finished this lesson</b> (your tick is saved in this browser and shows on the home page)</span></label></section><div class="pager"><a href="../cluster/c1-spark-basics.html"><small>← Previous</small>1. Introduction to Spark</a><a class="nx" href="../cluster/c3-rdd.html"><small>Next →</small>3. RDDs</a></div></main></div>
+<footer>Made for your practical exam + viva. Everything runs offline - no internet needed. Code on these pages was run and tested.</footer>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body></html>

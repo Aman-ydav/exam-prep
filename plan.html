@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam game plan - Exam Prep</title>
+<script>(function(){try{var t=localStorage.getItem("ep:theme");if(t!=="dark"&&t!=="light")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="plan">
+<div class="top"><div class="in"><a class="brand" href="index.html">📘 Exam Prep</a><a class="nav " href="index.html">Home</a><a class="nav on" href="plan.html">Exam plan</a><a class="nav " href="mongodb/m1-basics.html">MongoDB</a><a class="nav " href="django/d1-setup.html">Django</a><a class="nav " href="cluster/c1-spark-basics.html">Cluster Computing</a><button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">🌙 Dark</button></div><div class="progress-top"></div></div>
+<div class="wrap"><aside class="side"><h4>On this page</h4><div class="toc"></div></aside><main><div class="hero reveal"><span class="tag">Exam day</span><h1>The 90-minute game plan</h1><p class="lead">Marks come from <b>correct logic, neat structure and clear explanation</b> - not from typing speed. This page is your calm routine for the exam hall.</p></div><section class="block reveal"><h2 id="timer">⏱️ Practise with a real countdown</h2><div class="exam-timer" data-plan='[{"m":8,"t":"Read","d":"read every task, underline nouns and numbers","c":"#6366f1"},{"m":7,"t":"Plan","d":"write the schema / models and one sample row","c":"#0a8f4e"},{"m":50,"t":"Write","d":"easiest and most valuable tasks first","c":"#0ea5e9"},{"m":10,"t":"Dry run","d":"trace 3 rows; check brackets, commas, names","c":"#ef4444"},{"m":15,"t":"Viva notes","d":"one reason for every step","c":"#8b5cf6"}]'>
+<div class="clock">1:30:00</div><div class="timeline"></div><p class="now mini"></p><p><button class="btn start">▶ Start</button> <button class="btn ghost reset">Reset</button></p></div><div class="callout simple"><div class="ic">💡</div><div><b class="t">Do one full mock for each subject</b><p>Set a timer, close these pages, and write the solution on paper. Then compare. One honest mock teaches more than three more readings.</p></div></div></section><section class="block reveal"><h2 id="first5">🧭 The first 5 minutes - same every time</h2><label class="check"><input type="checkbox" data-ck="plan-1"><span>Read <b>all</b> tasks once without writing.</span></label>
+<label class="check"><input type="checkbox" data-ck="plan-2"><span>Underline every <b>noun</b> and <b>number</b> → these are your fields.</span></label>
+<label class="check"><input type="checkbox" data-ck="plan-3"><span>Write the <b>schema</b> (MongoDB sample document / Django models) at the top.</span></label>
+<label class="check"><input type="checkbox" data-ck="plan-4"><span>Mark the tasks: ⭐ easy, ⭐⭐ medium. Do ⭐ first.</span></label>
+<label class="check"><input type="checkbox" data-ck="plan-5"><span>Write the imports / setup lines and leave space for each task.</span></label>
+<p>Try the underline trick on the real question - click the yellow words:</p>
+<div class="detective-wrap"><div class="detective">
+1. Display the top 3 <span class="hl" data-f="restaurant">restaurants</span> by <span class="hl" data-f="amount, status">revenue</span>.<br>
+2. Add a minimum order <span class="hl" data-f="amount">amount</span> filter.<br>
+3. Display the most popular <span class="hl" data-f="food_item, quantity">food item</span>.<br>
+4. Calculate the percentage of <span class="hl" data-f="status">cancelled</span> orders.<br>
+5. Display the <span class="hl" data-f="city">city</span>-wise sales chart.<br>
+6. Add a <span class="hl" data-f="customer">customer</span>-wise order history.<br>
+7. Add a button to export filtered orders to CSV.<br>
+8. Add a new order using an interactive form <span class="hl" data-f="order_id, order_date">(needs an id and a date)</span>.
+</div><div class="fields"></div><p><button class="btn small ghost reveal-all">Reveal all fields</button></p></div></section><section class="block reveal"><h2 id="paper">✍️ How to write code on paper</h2><div class="grid"><div class="card"><div class="em">📐</div><h3>Leave space</h3><p>Start each task on a new part of the page with its number. Leave 2 blank lines - you will want to add things.</p></div><div class="card"><div class="em">🔤</div><h3>Write less code</h3><p>Use small functions. Reuse: the filter used for Task 2 is reused for Task 7.</p></div><div class="card"><div class="em">💬</div><h3>Comment the WHY</h3><p>One short comment per block, e.g. <code># remove cancelled orders first</code>. It helps the viva and shows understanding.</p></div><div class="card"><div class="em">🏷️</div><h3>Same names everywhere</h3><p>Pick field names once (top of page) and never change them.</p></div><div class="card"><div class="em">↔️</div><h3>Indent with care</h3><p>Python needs indentation. Use 4 spaces or one clear tab; draw a faint line if it helps.</p></div><div class="card"><div class="em">🧮</div><h3>Match every bracket</h3><p>After writing a pipeline, touch each <code>{</code> and tick its <code>}</code> with your pen.</p></div></div><h3>Syntax traps (check these in your dry run)</h3><table class="t"><tr><th>Where</th><th>Trap</th><th>Correct</th></tr><tr><td>MongoDB / Python</td><td>forgetting the comma between stages or fields</td><td><code>{...}, {...}</code></td></tr><tr><td>Python dict</td><td>unquoted keys</td><td><code>{"status": "Cancelled"}</code></td></tr><tr><td>Python</td><td><code>true</code> / <code>null</code></td><td><code>True</code> / <code>None</code></td></tr><tr><td>PyMongo</td><td>using <code>find()</code> result like a list</td><td><code>list(orders.find(...))</code></td></tr><tr><td>PyMongo</td><td><code>amount</code> instead of <code>"$amount"</code> inside $group</td><td>field value needs <code>$</code> in quotes</td></tr><tr><td>Django</td><td><code>{{ }}</code> vs <code>{% %}</code> mixed up</td><td>variables <code>{{ }}</code>, logic <code>{% %}</code></td></tr><tr><td>Django</td><td>POST form without <code>{% csrf_token %}</code></td><td>add it inside the form</td></tr><tr><td>Django</td><td>forgot <code>migrate</code> or the app in <code>INSTALLED_APPS</code></td><td>do both after creating models</td></tr><tr><td>Django</td><td>view without <code>return</code></td><td>return render / redirect</td></tr></table></section><section class="block reveal"><h2 id="stuck">🪜 If you are stuck</h2><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">1️⃣</span><b>Say it in words</b><span class="hid">Write the task as 3 plain sentences: 'filter these, group by this, sort that'.</span></div><div class="st-node" data-hl=""><span class="em">2️⃣</span><b>Draw a tiny example</b><span class="hid">Three rows on paper. What should the answer be?</span></div><div class="st-node" data-hl=""><span class="em">3️⃣</span><b>Write the easy part</b><span class="hid">Even just the imports and connect line earn marks.</span></div><div class="st-node" data-hl=""><span class="em">4️⃣</span><b>Write the logic as comments</b><span class="hid"><code># 1. remove cancelled  # 2. group by restaurant  # 3. sort  # 4. top 3</code></span></div><div class="st-node" data-hl=""><span class="em">5️⃣</span><b>Move on</b><span class="hid">Do not lose 20 minutes on one task. Come back at the end.</span></div></div></div></section><section class="block reveal"><h2 id="viva">🗣️ During the viva</h2><ul><li><b>Explain your code top to bottom</b> in your own simple words - what each block does and <i>why</i>.</li><li>Use the real-life comparison you learned (table = Excel sheet, view = chef...).</li>
+<li>If asked something you do not know: say what you <b>do</b> know, then 'I am not fully sure about the rest'. Do not invent.</li><li>Ask for a pen: <b>draw</b> the pipeline or the request journey. Pictures show understanding.</li></ul>
+<div class="grid"><a class="big-card" href="mongodb/m7-viva.html"><b>🍃 MongoDB viva Q&amp;A</b><p>40 questions with simple answers</p></a><a class="big-card" href="django/d8-viva.html"><b>🎸 Django viva Q&amp;A</b><p>40 questions with simple answers</p></a><a class="big-card" href="cluster/c9-viva.html"><b>⚡ Cluster Computing viva Q&amp;A</b><p>Your 20 questions + 20 more</p></a></div></section><section class="block reveal"><h2 id="sheets">🖨️ One-page cheat sheets (press Print)</h2><p><button class="btn" onclick="window.print()">🖨️ Print this page / save as PDF</button> &nbsp; <span class="mini">The menus, animations and buttons disappear in print - only the sheets stay.</span></p>
+<div class="two"><div><h3>🍃 MongoDB skeleton</h3><pre class="code" data-lang="python">from pymongo import MongoClient
+import pandas as pd
+orders = MongoClient()[&quot;restaurant_db&quot;][&quot;orders&quot;]
+
+# top N
+list(orders.aggregate([
+ {&quot;$match&quot;: {&quot;status&quot;: {&quot;$ne&quot;: &quot;Cancelled&quot;}}},
+ {&quot;$group&quot;: {&quot;_id&quot;: &quot;$restaurant&quot;,
+             &quot;total&quot;: {&quot;$sum&quot;: &quot;$amount&quot;}}},
+ {&quot;$sort&quot;: {&quot;total&quot;: -1}}, {&quot;$limit&quot;: 3}]))
+
+# filter / count / one / update / delete
+orders.find({&quot;amount&quot;: {&quot;$gte&quot;: 500}}, {&quot;_id&quot;: 0})
+orders.count_documents({&quot;status&quot;: &quot;Cancelled&quot;})
+orders.insert_one({...})
+orders.update_one({&quot;order_id&quot;: 1}, {&quot;$set&quot;: {...}})
+orders.delete_one({&quot;order_id&quot;: 1})
+pd.DataFrame(rows).to_csv(&quot;x.csv&quot;, index=False)</pre></div><div><h3>🎸 Django skeleton</h3><pre class="code" data-lang="python"># models.py
+class Order(models.Model):
+    customer = models.ForeignKey(Customer,
+        on_delete=models.CASCADE, related_name=&quot;orders&quot;)
+    amount = models.PositiveIntegerField()
+
+# urls.py
+path(&quot;customer/&lt;int:customer_id&gt;/&quot;, views.history, name=&quot;history&quot;)
+
+# views.py
+def history(request, customer_id):
+    c = get_object_or_404(Customer, id=customer_id)
+    return render(request, &quot;orders/h.html&quot;,
+                  {&quot;orders&quot;: c.orders.all()})
+
+# ORM group-by
+Order.objects.values(&quot;restaurant__name&quot;) \
+  .annotate(rev=Sum(&quot;amount&quot;)).order_by(&quot;-rev&quot;)[:3]
+
+# commands: makemigrations, migrate, runserver, test</pre></div></div></section></main></div>
+<footer>Made for your practical exam + viva. Everything runs offline - no internet needed. Code on these pages was run and tested.</footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body></html>

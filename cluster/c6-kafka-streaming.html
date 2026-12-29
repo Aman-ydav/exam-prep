@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6. Kafka and Spark Streaming - Exam Prep</title>
+<script>(function(){try{var t=localStorage.getItem("ep:theme");if(t!=="dark"&&t!=="light")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="cluster">
+<div class="top"><div class="in"><a class="brand" href="../index.html">📘 Exam Prep</a><a class="nav " href="../index.html">Home</a><a class="nav " href="../plan.html">Exam plan</a><a class="nav " href="../mongodb/m1-basics.html">MongoDB</a><a class="nav " href="../django/d1-setup.html">Django</a><a class="nav on" href="../cluster/c1-spark-basics.html">Cluster Computing</a><button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">🌙 Dark</button></div><div class="progress-top"></div></div>
+<div class="wrap"><aside class="side"><h4>On this page</h4><div class="toc"></div><div class="lessons"><h4>Cluster Computing lessons</h4><a class="" href="../cluster/c1-spark-basics.html">🧭 1. Introduction to Spark</a><a class="" href="../cluster/c2-scala.html">🧪 2. Scala programming</a><a class="" href="../cluster/c3-rdd.html">📚 3. RDDs</a><a class="" href="../cluster/c4-graphx.html">🕸️ 4. GraphX</a><a class="" href="../cluster/c5-spark-sql.html">🗃️ 5. Spark SQL</a><a class="cur" href="../cluster/c6-kafka-streaming.html">🌊 6. Kafka and Spark Streaming</a><a class="" href="../cluster/c7-spark-ml.html">🤖 7. Machine learning (PySpark)</a><a class="" href="../cluster/c8-exam-solutions.html">🎯 8. Practice questions, solved</a><a class="" href="../cluster/c9-viva.html">🗣️ 9. Viva questions</a></div></aside><main><div class="hero reveal"><span class="tag">Cluster Computing · Lesson 6</span><h1>Apache Kafka and Spark Streaming</h1><p class="lead">Kafka is a <b>message highway</b> for live data. Spark Streaming reads those messages and processes them as they arrive. We build up from the post-office picture to the code.</p></div><section class="block reveal"><h2 id="what">📮 What is Kafka?</h2><p><b>Picture:</b> a big <b>notice board</b> in a college, with different boards (<b>topics</b>) for Sports, Exams, Placements. Anyone can pin a notice (<b>producer</b>). Anyone interested reads the board (<b>consumer</b>). Notices stay pinned for a while, so a late reader can still read them.</p><table class="t"><tr><th>Word</th><th>Plain meaning</th></tr><tr><td><b>Message / event</b></td><td>one piece of data - a student record, a click, a sensor reading</td></tr><tr><td><b>Topic</b></td><td>a named stream of messages, e.g. <code>students</code></td></tr><tr><td><b>Producer</b></td><td>a program that <b>sends</b> messages to a topic</td></tr><tr><td><b>Consumer</b></td><td>a program that <b>reads</b> messages from a topic</td></tr><tr><td><b>Broker</b></td><td>one Kafka server that stores messages</td></tr><tr><td><b>Partition</b></td><td>a topic is cut into partitions - separate ordered lanes</td></tr><tr><td><b>Offset</b></td><td>the position number of a message inside a partition (0, 1, 2 ...) - like a page number</td></tr><tr><td><b>Consumer group</b></td><td>consumers that <b>share</b> the work of one topic</td></tr><tr><td><b>Replication</b></td><td>copies of each partition on other brokers for safety</td></tr></table></section><section class="block reveal"><h2 id="arch">🏗️ Kafka cluster architecture</h2><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">📤</span><b>Producers</b><span class="hid">Apps send messages. A <b>key</b> (e.g. student id) decides which partition a message goes to.</span></div><div class="st-node" data-hl=""><span class="em">🏢</span><b>Brokers = the cluster</b><span class="hid">Several Kafka servers share the work. A topic's partitions are <b>spread over the brokers</b>.</span></div><div class="st-node" data-hl=""><span class="em">🛣️</span><b>Partitions</b><span class="hid">Topic <code>students</code> has partitions 0, 1, 2. Each is an <b>ordered log</b>: new messages are added at the end with the next offset.</span></div><div class="st-node" data-hl=""><span class="em">👯</span><b>Replicas</b><span class="hid">Each partition has copies on other brokers. If one broker dies, a copy takes over.</span></div><div class="st-node" data-hl=""><span class="em">🧭</span><b>Controller</b><span class="hid">One broker (the controller) keeps track of who is the leader of each partition. Newer Kafka does this itself (<b>KRaft</b>); older Kafka used <b>ZooKeeper</b>.</span></div><div class="st-node" data-hl=""><span class="em">📥</span><b>Consumers</b><span class="hid">Read from partitions and remember their offset, so they can continue where they stopped.</span></div></div></div><div class="callout simple"><div class="ic">💡</div><div><b class="t">Why does Kafka use partitions?</b><p>For <b>speed and size</b>: partitions let many brokers store data and many consumers read <b>in parallel</b>. Order is guaranteed <b>inside one partition</b>, not across the whole topic.</p></div></div><div class="callout simple"><div class="ic">💡</div><div><b class="t">Can multiple consumers read the same topic?</b><p><b>Yes.</b> Consumers in <i>different groups</i> each get <b>all</b> the messages. Consumers in the <i>same group</i> <b>split</b> the partitions between them (each partition is read by only one consumer of the group).</p></div></div><div class="callout simple"><div class="ic">💡</div><div><b class="t">What if a consumer fails?</b><p>Kafka notices, <b>rebalances</b> the group: the dead consumer's partitions are given to the others. The new reader continues from the <b>last saved offset</b>, so no message is lost.</p></div></div></section><section class="block reveal"><h2 id="flow">📬 The producer / consumer messaging model</h2><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">✍️</span><b>1. Producer sends</b><span class="hid"><code>producer.send('students', {id:101, name:'Rahul'})</code> - the message is appended to a partition of the topic.</span></div><div class="st-node" data-hl=""><span class="em">💾</span><b>2. Kafka stores</b><span class="hid">The broker writes it to disk (and copies it). It stays for the retention time - <b>even after it is read</b>.</span></div><div class="st-node" data-hl=""><span class="em">📥</span><b>3. Consumer reads</b><span class="hid">The consumer asks for new messages from its offset onwards.</span></div><div class="st-node" data-hl=""><span class="em">✅</span><b>4. Offset saved</b><span class="hid">The consumer's progress (offset) is saved, so a restart continues from the right place.</span></div></div></div><div class="callout simple"><div class="ic">💡</div><div><b class="t">Kafka is not a queue that deletes</b><p>Reading does <b>not</b> remove a message. Different consumers can read the same data, and one consumer can re-read old data by going back to an earlier offset.</p></div></div></section><section class="block reveal"><h2 id="install">🛠️ Installing Kafka and the first commands</h2><p>Kafka needs <b>Java</b>. Download Kafka from kafka.apache.org, unzip it, and follow the <b>quickstart for your version</b> (newer versions use KRaft; older ones start ZooKeeper first). The shape is always:</p><pre class="code" data-lang="bash"># 1. start the broker (follow the quickstart for your version)
+bin/kafka-server-start.sh config/server.properties        # Windows: bin\windows\kafka-server-start.bat ...
+
+# 2. create a topic with 3 partitions
+bin/kafka-topics.sh --create --topic students --partitions 3 --bootstrap-server localhost:9092
+
+# 3. console producer: type a line + Enter = one message
+bin/kafka-console-producer.sh --topic students --bootstrap-server localhost:9092
+
+# 4. console consumer in another window: read everything from the start
+bin/kafka-console-consumer.sh --topic students --from-beginning --bootstrap-server localhost:9092
+
+bin/kafka-topics.sh --list --bootstrap-server localhost:9092</pre><div class="callout warn"><div class="ic">⚠️</div><div><b class="t">Honest note</b><p>There was no Kafka server on my test computer, and Spark streaming cannot start on Windows without <code>winutils</code>. So the Kafka commands, the producer/consumer code and the streaming code on this page are standard examples that I <b>did not run</b> (I only checked that the Python is valid and the library loads). Run them once on your lab machine before the exam.</p></div></div></section><section class="block reveal"><h2 id="code">💻 Producer and consumer programs (practical 5)</h2><p>Using the Python library <code>kafka-python</code> (<code>pip install kafka-python</code>). Task: <i>exchange student records</i>.</p><div class="tabs"><div class="tab-pane" data-title="Producer"><pre class="code" data-lang="python" data-label="producer.py"># Kafka PRODUCER: sends student records to the topic &quot;students&quot;   (pip install kafka-python)
+import json
+from kafka import KafkaProducer
+
+producer = KafkaProducer(
+    bootstrap_servers=&quot;localhost:9092&quot;,
+    value_serializer=lambda record: json.dumps(record).encode(&quot;utf-8&quot;),    # dictionary -&gt; bytes
+)
+students = [{&quot;id&quot;: 101, &quot;name&quot;: &quot;Rahul&quot;, &quot;marks&quot;: 85}, {&quot;id&quot;: 102, &quot;name&quot;: &quot;Priya&quot;, &quot;marks&quot;: 92}, {&quot;id&quot;: 103, &quot;name&quot;: &quot;Amit&quot;, &quot;marks&quot;: 76}]
+for s in students:
+    producer.send(&quot;students&quot;, s)
+    print(&quot;sent&quot;, s)
+producer.flush()          # wait until everything is really sent
+producer.close()</pre></div><div class="tab-pane" data-title="Consumer"><pre class="code" data-lang="python" data-label="consumer.py"># Kafka CONSUMER: reads student records from the topic &quot;students&quot;   (pip install kafka-python)
+import json
+from kafka import KafkaConsumer
+
+consumer = KafkaConsumer(
+    &quot;students&quot;,
+    bootstrap_servers=&quot;localhost:9092&quot;,
+    group_id=&quot;student-readers&quot;,                  # consumers in one group share the work
+    auto_offset_reset=&quot;earliest&quot;,                # a new group starts from the beginning
+    value_deserializer=lambda data: json.loads(data.decode(&quot;utf-8&quot;)),    # bytes -&gt; dictionary
+)
+for message in consumer:                         # waits for messages; press Ctrl+C to stop
+    print(&quot;partition&quot;, message.partition, &quot;offset&quot;, message.offset, &quot;-&gt;&quot;, message.value)</pre></div></div><p>Expected on screen (messages travel from one window to the other):</p><div class="out">producer window:
+sent {&#x27;id&#x27;: 101, &#x27;name&#x27;: &#x27;Rahul&#x27;, &#x27;marks&#x27;: 85}
+sent {&#x27;id&#x27;: 102, &#x27;name&#x27;: &#x27;Priya&#x27;, &#x27;marks&#x27;: 92}
+sent {&#x27;id&#x27;: 103, &#x27;name&#x27;: &#x27;Amit&#x27;, &#x27;marks&#x27;: 76}
+
+consumer window:
+partition 1 offset 0 -&gt; {&#x27;id&#x27;: 101, &#x27;name&#x27;: &#x27;Rahul&#x27;, &#x27;marks&#x27;: 85}
+partition 0 offset 0 -&gt; {&#x27;id&#x27;: 102, &#x27;name&#x27;: &#x27;Priya&#x27;, &#x27;marks&#x27;: 92}
+partition 2 offset 0 -&gt; {&#x27;id&#x27;: 103, &#x27;name&#x27;: &#x27;Amit&#x27;, &#x27;marks&#x27;: 76}   (partition numbers can differ)</div><div class="callout paper"><div class="ic">📝</div><div><b class="t">Explain in the viva</b><p><b>Serializer</b> turns the dictionary into bytes (Kafka only moves bytes); <b>deserializer</b> turns the bytes back. <code>group_id</code> puts consumers in a group. <code>flush()</code> waits until all messages are really sent.</p></div></div></section><section class="block reveal"><h2 id="spark">🌊 Spark Streaming with Kafka</h2><p>Spark's streaming works in <b>tiny batches</b> ('micro-batches'): every moment it picks up the new messages, processes them like a normal DataFrame, and waits for the next ones.</p><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">📡</span><b>readStream</b><span class="hid"><code>spark.readStream.format('kafka')</code> subscribes to a topic. Messages arrive as an <b>endless table</b>.</span></div><div class="st-node" data-hl=""><span class="em">🔡</span><b>Convert</b><span class="hid">Kafka gives <b>bytes</b>. <code>CAST(value AS STRING)</code> turns them into text.</span></div><div class="st-node" data-hl=""><span class="em">🧮</span><b>Process</b><span class="hid">Use normal DataFrame / SQL operations: filter, group, count.</span></div><div class="st-node" data-hl=""><span class="em">📺</span><b>writeStream</b><span class="hid">Send each batch to a <b>sink</b>: <code>console</code> (screen), files, or another Kafka topic.</span></div><div class="st-node" data-hl=""><span class="em">📌</span><b>Checkpoint</b><span class="hid">Spark saves its position (offsets) in the <b>checkpoint folder</b>, so after a crash it continues without losing or repeating data.</span></div></div></div><pre class="code" data-lang="python" data-label="kafka_streaming.py (read from Kafka, print on the console)"># Spark Structured Streaming reading from Kafka and printing on the console.
+# Start it with the Kafka connector package, for example:
+#   spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.13:&lt;your Spark version&gt; kafka_streaming.py
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder.appName(&quot;kafka_stream&quot;).getOrCreate()
+spark.sparkContext.setLogLevel(&quot;WARN&quot;)
+
+raw = (spark.readStream.format(&quot;kafka&quot;)
+       .option(&quot;kafka.bootstrap.servers&quot;, &quot;localhost:9092&quot;)     # where the Kafka broker is
+       .option(&quot;subscribe&quot;, &quot;students&quot;)                         # topic name
+       .option(&quot;startingOffsets&quot;, &quot;latest&quot;)
+       .load())
+
+messages = raw.selectExpr(&quot;CAST(key AS STRING) AS key&quot;, &quot;CAST(value AS STRING) AS value&quot;, &quot;partition&quot;, &quot;offset&quot;)
+
+query = (messages.writeStream.format(&quot;console&quot;).outputMode(&quot;append&quot;)
+         .option(&quot;checkpointLocation&quot;, &quot;checkpoint/students&quot;)   # remembers how far we have read
+         .start())
+query.awaitTermination()</pre><h3>The streaming flow without Kafka</h3><p>This version needs no Kafka: Spark's <code>rate</code> source invents a row every moment. Everything else (readStream → writeStream to the console) is identical to the Kafka version.</p><pre class="code" data-lang="python" data-label="streaming_demo.py"># Structured Streaming shape: read a stream -&gt; process -&gt; write to the console.
+# The &#x27;rate&#x27; source makes test data by itself, so it needs no Kafka. (The Kafka version is in kafka_streaming.py.)
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder.appName(&quot;stream_demo&quot;).master(&quot;local[*]&quot;).getOrCreate()
+spark.sparkContext.setLogLevel(&quot;ERROR&quot;)
+
+stream = spark.readStream.format(&quot;rate&quot;).option(&quot;rowsPerSecond&quot;, 5).load()     # columns: timestamp, value
+query = (stream.writeStream.format(&quot;console&quot;).outputMode(&quot;append&quot;).start())
+query.awaitTermination(6)        # let it run for 6 seconds, then stop (a real job runs forever)
+query.stop()
+spark.stop()</pre><div class="out">-------------------------------------------
+Batch: 0
+-------------------------------------------
++---------+-----+
+|timestamp|value|
++---------+-----+
++---------+-----+
+
+-------------------------------------------
+Batch: 1
+-------------------------------------------
++-----------------------+-----+
+|timestamp              |value|
++-----------------------+-----+
+|2026-12-18 23:10:01.000|0    |
+|2026-12-18 23:10:01.200|1    |
+|2026-12-18 23:10:01.400|2    |
++-----------------------+-----+
+(typical output - the timestamps are your own; it keeps printing a new batch every moment)</div><div class="callout warn"><div class="ic">⚠️</div><div><b class="t">Streaming on Windows</b><p>On Windows, Spark streaming needs Hadoop's <code>winutils.exe</code> (set <code>HADOOP_HOME</code>), otherwise <code>start()</code> fails with <i>HADOOP_HOME and hadoop.home.dir are unset</i>. I hit exactly this on my Windows test computer, so I could not run the streaming programs here. On a Linux lab machine, WSL or a notebook service (Colab, Databricks) it works without that step.</p></div></div><table class="t"><tr><th>Output mode</th><th>Prints</th></tr><tr><td><code>append</code></td><td>only the <b>new rows</b> since the last batch</td></tr><tr><td><code>update</code></td><td>only the rows that <b>changed</b></td></tr><tr><td><code>complete</code></td><td>the <b>whole</b> result table every time (for aggregations)</td></tr></table><div class="callout simple"><div class="ic">💡</div><div><b class="t">How does Spark process Kafka messages?</b><p>In each micro-batch it reads the <b>new offsets</b> of every partition, builds a DataFrame from them, runs your processing, writes the output and records the offsets in the checkpoint.</p></div></div><div class="callout simple"><div class="ic">💡</div><div><b class="t">Why is checkpointing important in streaming?</b><p>A streaming job runs for days. If it crashes, the checkpoint tells Spark <b>exactly where it stopped</b> (offsets and state), so it restarts without losing or double-counting data.</p></div></div></section><section class="block reveal"><h2 id="pipeline">🚰 Kafka pipelines and ingestion patterns</h2><div class="stepper"><div class="st-track"><div class="st-node" data-hl=""><span class="em">🏭</span><b>Sources</b><span class="hid">Web apps, phones, sensors, databases, log files.</span></div><div class="st-node" data-hl=""><span class="em">📮</span><b>Kafka (the buffer)</b><span class="hid">Collects everything in topics. Sources and processors do not need to know each other.</span></div><div class="st-node" data-hl=""><span class="em">⚡</span><b>Spark (the processor)</b><span class="hid">Cleans, joins, counts, scores the data (streaming or batch).</span></div><div class="st-node" data-hl=""><span class="em">🗄️</span><b>Storage</b><span class="hid">HDFS, S3, a database or a data warehouse for later analysis.</span></div><div class="st-node" data-hl=""><span class="em">📈</span><b>Dashboards / alerts</b><span class="hid">People and systems see results within seconds.</span></div></div></div><table class="t"><tr><th>Ingestion pattern</th><th>Meaning</th><th>Example</th></tr><tr><td>Batch ingestion</td><td>load data in big chunks at fixed times</td><td>copy yesterday's sales file every night</td></tr><tr><td>Streaming ingestion</td><td>load each event as it happens</td><td>every website click into Kafka</td></tr><tr><td>Micro-batch</td><td>tiny batches every second or so</td><td>Spark Structured Streaming</td></tr><tr><td>Change data capture (CDC)</td><td>send every change made in a database as an event</td><td>a new order row → a Kafka message</td></tr><tr><td>Log aggregation</td><td>collect logs from many servers into one place</td><td>app logs → Kafka → search tool</td></tr></table></section><section class="block reveal"><label class="check"><input type="checkbox" data-ck="done:c6-kafka-streaming"><span><b>I finished this lesson</b> (your tick is saved in this browser and shows on the home page)</span></label></section><div class="pager"><a href="../cluster/c5-spark-sql.html"><small>← Previous</small>5. Spark SQL</a><a class="nx" href="../cluster/c7-spark-ml.html"><small>Next →</small>7. Machine learning (PySpark)</a></div></main></div>
+<footer>Made for your practical exam + viva. Everything runs offline - no internet needed. Code on these pages was run and tested.</footer>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body></html>

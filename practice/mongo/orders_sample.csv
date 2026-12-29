@@ -1,0 +1,41 @@
+order_id,customer,restaurant,city,food_item,quantity,amount,status,order_date
+1,Aman,Pizza Palace,Mumbai,Margherita Pizza,4,1400,Cancelled,2026-03-04
+2,Neha,Pizza Palace,Mumbai,Pasta,1,210,Cancelled,2026-02-14
+3,Vikas,Spice Garden,Delhi,Butter Chicken,1,320,Cancelled,2026-03-04
+4,Vikas,Burger Hub,Delhi,Cold Coffee,1,110,Cancelled,2026-01-02
+5,Vikas,Biryani House,Hyderabad,Chicken Biryani,3,840,Cancelled,2026-01-19
+6,Riya,Pizza Palace,Mumbai,Pasta,2,420,Delivered,2026-03-07
+7,Aman,Pizza Palace,Mumbai,Margherita Pizza,1,350,Delivered,2026-02-22
+8,Pooja,Biryani House,Hyderabad,Veg Biryani,3,660,Delivered,2026-02-12
+9,Neha,Pizza Palace,Mumbai,Margherita Pizza,2,700,Cancelled,2026-02-17
+10,Rahul,Tandoori Nights,Mumbai,Butter Naan,4,200,Delivered,2026-01-04
+11,Simran,Biryani House,Hyderabad,Veg Biryani,2,440,Delivered,2026-02-14
+12,Simran,Spice Garden,Delhi,Naan,1,40,Delivered,2026-02-20
+13,Riya,Tandoori Nights,Mumbai,Dal Makhani,4,800,Delivered,2026-02-16
+14,Aman,Dosa Corner,Bengaluru,Filter Coffee,1,50,Delivered,2026-02-21
+15,Rahul,Biryani House,Hyderabad,Raita,4,160,Delivered,2026-03-12
+16,Karan,Spice Garden,Delhi,Paneer Tikka,3,720,Delivered,2026-02-02
+17,Neha,Burger Hub,Delhi,French Fries,2,180,Delivered,2026-02-03
+18,Rahul,Burger Hub,Delhi,French Fries,4,360,Delivered,2026-02-28
+19,Simran,Biryani House,Hyderabad,Veg Biryani,4,880,Delivered,2026-02-08
+20,Karan,Burger Hub,Delhi,Cheese Burger,2,360,Delivered,2026-01-01
+21,Rahul,Tandoori Nights,Mumbai,Dal Makhani,2,400,Delivered,2026-01-14
+22,Karan,Biryani House,Hyderabad,Veg Biryani,3,660,Delivered,2026-03-20
+23,Pooja,Dosa Corner,Bengaluru,Filter Coffee,1,50,Delivered,2026-03-26
+24,Vikas,Biryani House,Hyderabad,Veg Biryani,4,880,Delivered,2026-02-21
+25,Riya,Tandoori Nights,Mumbai,Chicken Tikka,2,580,Delivered,2026-02-06
+26,Riya,Spice Garden,Delhi,Paneer Tikka,1,240,Cancelled,2026-01-18
+27,Riya,Spice Garden,Delhi,Paneer Tikka,1,240,Delivered,2026-03-13
+28,Simran,Burger Hub,Delhi,Cold Coffee,3,330,Delivered,2026-02-04
+29,Pooja,Spice Garden,Delhi,Paneer Tikka,4,960,Delivered,2026-01-05
+30,Rahul,Spice Garden,Delhi,Naan,3,120,Delivered,2026-03-06
+31,Simran,Biryani House,Hyderabad,Chicken Biryani,2,560,Cancelled,2026-03-01
+32,Rahul,Biryani House,Hyderabad,Veg Biryani,1,220,Delivered,2026-01-12
+33,Neha,Burger Hub,Delhi,Cold Coffee,3,330,Delivered,2026-01-26
+34,Neha,Burger Hub,Delhi,French Fries,2,180,Delivered,2026-02-24
+35,Pooja,Spice Garden,Delhi,Butter Chicken,3,960,Delivered,2026-03-20
+36,Simran,Pizza Palace,Mumbai,Garlic Bread,3,360,Cancelled,2026-01-08
+37,Neha,Tandoori Nights,Mumbai,Chicken Tikka,3,870,Delivered,2026-03-27
+38,Riya,Spice Garden,Delhi,Paneer Tikka,3,720,Delivered,2026-01-13
+39,Karan,Dosa Corner,Bengaluru,Masala Dosa,4,440,Delivered,2026-03-11
+40,Pooja,Spice Garden,Delhi,Naan,4,160,Delivered,2026-01-24
